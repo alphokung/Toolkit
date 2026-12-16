@@ -295,6 +295,12 @@ function avatar(k) {
 const itemsOf = p => s.items.filter(it => it.by === p.id && satang(it.price) && s.people.some(q => weightOf(it, q) > 0));
 const itemLabel = it => (it.drink ? '🍺 ' : '🍛 ') + (it.name.trim() || (it.drink ? 'เหล้า' : 'เมนู'));
 
+function sortSummary(r) {
+  const order = s.people.map((p, k) => k).sort((a, b) => r.paid[b] - r.paid[a]);
+  r.transfers.sort((a, b) => order.indexOf(a.from) - order.indexOf(b.from) || order.indexOf(a.to) - order.indexOf(b.to));
+  return order;
+}
+
 function renderResult() {
   const r = calculate(), out = $('result');
   out.replaceChildren();
@@ -303,9 +309,8 @@ function renderResult() {
     out.append(el('p', { className: 'empty', textContent: 'ใส่ราคาของเพื่อเริ่มคำนวณ' }));
     return;
   }
-  const shareTitle = 'ส่วนที่แต่ละบ้านต้องออก';
-  const order = s.people.map((p, k) => k).sort((a, b) => r.owe[b] - r.owe[a]);
-  r.transfers.sort((a, b) => b.amt - a.amt);
+  const shareTitle = 'ค่าใช้จ่ายแต่ละบ้าน';
+  const order = sortSummary(r);
   const heads = s.people.reduce((a, p) => a + headsOf(p), 0);
 
   out.append(el('div', { className: 'hero' },
@@ -313,7 +318,19 @@ function renderResult() {
     el('strong', { textContent: '฿' + baht(r.total) }),
     el('small', { textContent: `${s.people.length} บ้าน · ${heads} คน` })));
 
-  out.append(el('p', { className: 'sub', textContent: shareTitle + ' (มากไปน้อย)' }));
+  out.append(el('p', { className: 'sub', textContent: '1. บ้านไหนซื้ออะไร' }));
+  out.append(el('div', { className: 'bought' }, ...order.map(k => {
+    const p = s.people[k];
+    const items = itemsOf(p);
+    const box = el('div', { className: 'shop' }, el('div', { className: 'top' },
+      avatar(k), el('b', { textContent: nameOf(p) }),
+      el('span', items.length ? { textContent: '฿' + baht(r.paid[k]) } : { className: 'none', textContent: 'ไม่ได้ซื้อ' })));
+    if (items.length) box.append(el('ul', {}, ...items.map(it => el('li', {},
+      el('span', { textContent: itemLabel(it) }), el('span', { textContent: '฿' + baht(satang(it.price)) })))));
+    return box;
+  })));
+
+  out.append(el('p', { className: 'sub', textContent: '2. ' + shareTitle }));
   out.append(el('div', { className: 'people' }, ...order.map(k => {
     const p = s.people[k], pct = r.owe[k] / r.total * 100;
     const fill = el('i');
@@ -334,18 +351,7 @@ function renderResult() {
       bar, meta);
   })));
 
-  out.append(el('p', { className: 'sub', textContent: 'บ้านไหนซื้ออะไร' }));
-  out.append(el('div', { className: 'bought' }, ...s.people.map((p, k) => {
-    const items = itemsOf(p);
-    const box = el('div', { className: 'shop' }, el('div', { className: 'top' },
-      avatar(k), el('b', { textContent: nameOf(p) }),
-      el('span', items.length ? { textContent: '฿' + baht(r.paid[k]) } : { className: 'none', textContent: 'ไม่ได้ซื้อ' })));
-    if (items.length) box.append(el('ul', {}, ...items.map(it => el('li', {},
-      el('span', { textContent: itemLabel(it) }), el('span', { textContent: '฿' + baht(satang(it.price)) })))));
-    return box;
-  })));
-
-  out.append(el('p', { className: 'sub', textContent: 'ต้องโอน' }));
+  out.append(el('p', { className: 'sub', textContent: '3. ใครโอนให้ใคร' }));
   if (!r.transfers.length) {
     out.append(el('p', { className: 'empty', textContent: 'ไม่มีบ้านไหนต้องโอน 🎉' }));
   }
@@ -358,18 +364,17 @@ function renderResult() {
       el('small', { textContent: '──→' })),
     party(t.to))));
 
-  const btn = el('button', { className: 'primary', textContent: 'คัดลอกสรุป' });
-  btn.style.marginTop = '16px';
+  const btn = el('button', { textContent: 'คัดลอกสรุป', style: 'width:100%;margin-top:8px' });
   btn.onclick = async () => {
     const text = [
       `🍚 หารค่าข้าว ยอดรวม ฿${baht(r.total)}`, '',
       'บ้านไหนซื้ออะไร',
-      ...s.people.flatMap((p, k) => itemsOf(p).length
+      ...order.map(k => [s.people[k], k]).flatMap(([p, k]) => itemsOf(p).length
         ? [`• ${nameOf(p)}  ฿${baht(r.paid[k])}`, ...itemsOf(p).map(it => `   - ${itemLabel(it)}  ฿${baht(satang(it.price))}`)]
         : [`• ${nameOf(p)}  ไม่ได้ซื้อ`]), '',
       shareTitle,
       ...order.map(k => `• ${labelOf(s.people[k])}  ฿${baht(r.owe[k])}`), '',
-      'ต้องโอน',
+      'ใครโอนให้ใคร',
       ...(r.transfers.length
         ? r.transfers.map(t => `• ${nameOf(s.people[t.from])} → ${nameOf(s.people[t.to])}  ฿${baht(t.amt)}`)
         : ['• ไม่มีบ้านไหนต้องโอน'])
@@ -385,7 +390,7 @@ function renderResult() {
   };
   out.append(btn);
 
-  const dl = el('button', { textContent: 'ดาวน์โหลดเป็นรูป (2 ภาพ)', style: 'width:100%;margin-top:8px' });
+  const dl = el('button', { className: 'primary', textContent: 'ดาวน์โหลดเป็นรูป (3 ภาพ)', style: 'margin-top:8px' });
   dl.onclick = async () => {
     dl.disabled = true;
     try { await downloadImages(r); }
@@ -447,44 +452,53 @@ function makeImage(title, body) {
 
 function summaryImages(r) {
   const W = IMG_W - PAD * 2;
-  const order = s.people.map((p, k) => k).sort((a, b) => r.owe[b] - r.owe[a]);
+  const order = sortSummary(r);
   const heads = s.people.reduce((a, p) => a + headsOf(p), 0);
 
-  const houses = makeImage('🍚 หารค่าข้าว', (d, y) => {
+  const bought = makeImage('🛒 บ้านไหนซื้ออะไร', (d, y) => {
     d.box(PAD, y, W, 140, 18, d.grad(PAD, PAD + W));
     d.text('ยอดรวมมื้อนี้', IMG_W / 2, y + 32, { size: 15, color: '#fff', align: 'center' });
     d.text('฿' + baht(r.total), IMG_W / 2, y + 78, { size: 46, weight: 700, color: '#fff', align: 'center', max: W - 32 });
     d.text(`${s.people.length} บ้าน · ${heads} คน`, IMG_W / 2, y + 118, { size: 15, color: '#fff', align: 'center' });
-    y += 172;
-    d.text('รายละเอียดแต่ละบ้าน', PAD, y, { size: 15, color: '#777771' });
-    y += 24;
+    y += 156;
     for (const k of order) {
-      const p = s.people[k];
-      const items = s.items.filter(it => it.by === p.id && satang(it.price) && s.people.some(q => weightOf(it, q) > 0));
-      const h = 116 + (items.length ? items.length * 26 + 14 : 0);
+      const p = s.people[k], items = itemsOf(p);
+      const h = 74 + (items.length ? items.length * 26 + 14 : 0);
       d.box(PAD, y, W, h, 16, '#fff');
       d.avatar(k, PAD + 16, y + 16);
-      const aw = d.text('฿' + baht(r.owe[k]), PAD + W - 16, y + 37, { size: 21, weight: 600, align: 'right' });
-      const nameMax = W - 70 - aw - 28;
-      d.text(nameOf(p), PAD + 70, y + 27, { size: 18, weight: 600, max: nameMax });
-      d.text(headsOf(p) + ' คน', PAD + 70, y + 49, { size: 13, color: '#777771' });
-      d.box(PAD + 16, y + 72, W - 32, 6, 3, '#e7e7e2');
-      d.box(PAD + 16, y + 72, Math.max(6, (W - 32) * r.owe[k] / r.total), 6, 3, colorOf(k));
-      d.text(r.paid[k] ? `ซื้อมา ฿${baht(r.paid[k])}` : 'ไม่ได้ซื้อ', PAD + 16, y + 97, { size: 14, color: '#777771' });
-      const net = r.paid[k] - r.owe[k];
-      d.text(net > 0 ? `รอรับ ฿${baht(net)}` : net < 0 ? `ต้องโอน ฿${baht(-net)}` : 'ไม่ต้องโอน',
-        PAD + W - 16, y + 97, { size: 14, weight: 600, align: 'right', color: net > 0 ? '#157f3d' : net < 0 ? '#c2410c' : '#777771' });
+      const aw = d.text(items.length ? '฿' + baht(r.paid[k]) : 'ไม่ได้ซื้อ', PAD + W - 16, y + 37,
+        items.length ? { size: 21, weight: 600, align: 'right' } : { size: 14, color: '#777771', align: 'right' });
+      d.text(nameOf(p), PAD + 70, y + 37, { size: 18, weight: 600, max: W - 70 - aw - 28 });
       items.forEach((it, j) => {
-        const iy = y + 130 + j * 26;
+        const iy = y + 88 + j * 26;
         const pw = d.text('฿' + baht(satang(it.price)), PAD + W - 16, iy, { size: 14, align: 'right' });
-        d.text((it.drink ? '🍺 ' : '🍛 ') + (it.name.trim() || (it.drink ? 'เหล้า' : 'เมนู')), PAD + 16, iy, { size: 14, max: W - 32 - pw - 16 });
+        d.text(itemLabel(it), PAD + 16, iy, { size: 14, max: W - 32 - pw - 16 });
       });
       y += h + 10;
     }
     return y - 10;
   });
 
-  const transfers = makeImage('💸 สรุปการโอน', (d, y) => {
+  const shares = makeImage('🏠 ค่าใช้จ่ายแต่ละบ้าน', (d, y) => {
+    for (const k of order) {
+      const p = s.people[k];
+      d.box(PAD, y, W, 116, 16, '#fff');
+      d.avatar(k, PAD + 16, y + 16);
+      const aw = d.text('฿' + baht(r.owe[k]), PAD + W - 16, y + 37, { size: 21, weight: 600, align: 'right' });
+      d.text(nameOf(p), PAD + 70, y + 27, { size: 18, weight: 600, max: W - 70 - aw - 28 });
+      d.text(headsOf(p) + ' คน', PAD + 70, y + 49, { size: 13, color: '#777771' });
+      d.box(PAD + 16, y + 72, W - 32, 6, 3, '#e7e7e2');
+      if (r.owe[k]) d.box(PAD + 16, y + 72, Math.max(6, (W - 32) * r.owe[k] / r.total), 6, 3, colorOf(k));
+      d.text(r.paid[k] ? `ซื้อมา ฿${baht(r.paid[k])}` : 'ไม่ได้ซื้อ', PAD + 16, y + 97, { size: 14, color: '#777771' });
+      const net = r.paid[k] - r.owe[k];
+      d.text(net > 0 ? `รอรับ ฿${baht(net)}` : net < 0 ? `ต้องโอน ฿${baht(-net)}` : 'ไม่ต้องโอน',
+        PAD + W - 16, y + 97, { size: 14, weight: 600, align: 'right', color: net > 0 ? '#157f3d' : net < 0 ? '#c2410c' : '#777771' });
+      y += 126;
+    }
+    return y - 10;
+  });
+
+  const transfers = makeImage('💸 ใครโอนให้ใคร', (d, y) => {
     if (!r.transfers.length) {
       d.box(PAD, y, W, 110, 16, '#fff');
       d.text('ไม่มีบ้านไหนต้องโอน 🎉', IMG_W / 2, y + 55, { size: 18, align: 'center' });
@@ -505,7 +519,7 @@ function summaryImages(r) {
     return y - 10;
   });
 
-  return [houses, transfers];
+  return [bought, shares, transfers];
 }
 
 function canvasToFile(c, name) {
@@ -517,12 +531,9 @@ function canvasToFile(c, name) {
 async function downloadImages(r) {
   const now = new Date(), two = n => String(n).padStart(2, '0');
   const date = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  const [houses, transfers] = summaryImages(r);
-  const files = [
-    canvasToFile(houses, `harntung-${date}-1-summary.png`),
-    canvasToFile(transfers, `harntung-${date}-2-transfer.png`)
-  ];
-  // มือถือ: เปิด share sheet ให้บันทึกทั้ง 2 รูปลงอัลบั้มได้
+  const names = ['bought', 'cost', 'transfer'];
+  const files = summaryImages(r).map((c, i) => canvasToFile(c, `harntung-${date}-${i + 1}-${names[i]}.png`));
+  // มือถือ: เปิด share sheet ให้บันทึกทั้ง 3 รูปลงอัลบั้มได้
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files })) {
     try { await navigator.share({ files }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
