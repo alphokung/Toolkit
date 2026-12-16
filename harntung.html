@@ -243,7 +243,7 @@ function calculate() {
   const owe = s.people.map(() => 0);
   const paid = s.people.map(() => 0);
   const warns = [];
-  let total = 0, turn = 0;
+  let total = 0;
 
   s.items.forEach((it, i) => {
     const price = satang(it.price);
@@ -257,28 +257,32 @@ function calculate() {
     total += price;
     paid[s.people.findIndex(p => p.id === it.by)] += price;
     const W = who.reduce((a, k) => a + w[k], 0);
-    let rest = price;
-    who.forEach(k => { const x = Math.floor(price * w[k] / W); owe[k] += x; rest -= x; });
-    // เศษสตางค์ ให้บ้านที่เศษเยอะสุดก่อน ถ้าเท่ากันก็วนแจก
-    const from = turn % who.length;
-    [...who.slice(from), ...who.slice(0, from)]
-      .sort((a, b) => (price * w[b] % W) - (price * w[a] % W))
-      .slice(0, rest).forEach(k => owe[k]++);
-    turn += rest;
+    who.forEach(k => owe[k] += price * w[k] / W);
   });
 
   const transfers = [];
+  const EPS = 1e-6; // กันความคลาดเคลื่อนของ float
   const bal = owe.map((o, k) => ({ k, v: paid[k] - o }));
-  const debt = bal.filter(x => x.v < 0).map(x => ({ k: x.k, v: -x.v })).sort((a, b) => b.v - a.v);
-  const cred = bal.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  const debt = bal.filter(x => x.v < -EPS).map(x => ({ k: x.k, v: -x.v })).sort((a, b) => b.v - a.v);
+  const cred = bal.filter(x => x.v > EPS).sort((a, b) => b.v - a.v);
   let a = 0, b = 0;
   while (a < debt.length && b < cred.length) {
     const amt = Math.min(debt[a].v, cred[b].v);
     transfers.push({ from: debt[a].k, to: cred[b].k, amt });
-    if (!(debt[a].v -= amt)) a++;
-    if (!(cred[b].v -= amt)) b++;
+    if ((debt[a].v -= amt) < EPS) a++;
+    if ((cred[b].v -= amt) < EPS) b++;
   }
-  return { owe, paid, total, transfers, warns };
+  // ค่าใช้จ่ายและยอดโอนปัดขึ้นที่ทศนิยม 2 ตำแหน่ง (374.181818 -> 374.19)
+  // ค่าภายในเป็นหน่วยสตางค์ ส่วนยอดรอรับ/ต้องโอนของแต่ละบ้านคิดจากยอดโอนที่ปัดแล้ว
+  const ceil = x => Math.ceil(x - EPS);
+  owe.forEach((x, k) => owe[k] = ceil(x));
+  const net = s.people.map(() => 0);
+  transfers.forEach(t => {
+    t.amt = ceil(t.amt);
+    net[t.from] -= t.amt;
+    net[t.to] += t.amt;
+  });
+  return { owe, paid, net, total, transfers, warns };
 }
 
 const COLORS = ['#f0506e', '#e8710a', '#0f9d8a', '#3b6fe0', '#8b5cf6', '#c026a3', '#5b8c1a', '#9a6b4f'];
@@ -341,7 +345,7 @@ function renderResult() {
     who.append(el('small', { textContent: headsOf(p) + ' คน' }));
     const meta = el('div', { className: 'meta' }, el('span', { textContent:
       r.paid[k] ? `ซื้อมา ฿${baht(r.paid[k])}` : 'ไม่ได้ซื้อ' }));
-    const net = r.paid[k] - r.owe[k];
+    const net = r.net[k];
     meta.append(el('span', {
       className: 'badge ' + (net > 0 ? 'get' : net < 0 ? 'give' : 'even'),
       textContent: net > 0 ? `รอรับ ฿${baht(net)}` : net < 0 ? `ต้องโอน ฿${baht(-net)}` : 'ไม่ต้องโอน'
@@ -490,7 +494,7 @@ function summaryImages(r) {
       d.box(PAD + 16, y + 72, W - 32, 6, 3, '#e7e7e2');
       if (r.owe[k]) d.box(PAD + 16, y + 72, Math.max(6, (W - 32) * r.owe[k] / r.total), 6, 3, colorOf(k));
       d.text(r.paid[k] ? `ซื้อมา ฿${baht(r.paid[k])}` : 'ไม่ได้ซื้อ', PAD + 16, y + 97, { size: 14, color: '#777771' });
-      const net = r.paid[k] - r.owe[k];
+      const net = r.net[k];
       d.text(net > 0 ? `รอรับ ฿${baht(net)}` : net < 0 ? `ต้องโอน ฿${baht(-net)}` : 'ไม่ต้องโอน',
         PAD + W - 16, y + 97, { size: 14, weight: 600, align: 'right', color: net > 0 ? '#157f3d' : net < 0 ? '#c2410c' : '#777771' });
       y += 126;
