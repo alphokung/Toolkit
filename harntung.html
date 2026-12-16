@@ -97,9 +97,9 @@
   .group { padding: 16px 0; border-top: 1px solid var(--line); }
   .group:first-child { border-top: 0; padding-top: 0; }
   .group:last-child { padding-bottom: 0; }
-  .group-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 8px; }
-  .group-head b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-  .group-head span { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .group-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .group-head b { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .group-head span:not(.avatar) { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .group .item, .group .item:last-child { border-top: 0; padding: 0 0 12px; }
   .house { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
   .house:first-child { border-top: 0; padding-top: 0; }
@@ -390,7 +390,7 @@ function itemBox(it) {
 }
 
 function renderItems() {
-  $('items').replaceChildren(...s.people.map(p => {
+  $('items').replaceChildren(...s.people.map((p, k) => {
     const food = el('button', { textContent: '+ เมนู', style: 'flex:1' });
     food.onclick = () => addItem(false, p.id);
     const drink = el('button', { textContent: '+ เหล้า', style: 'flex:1' });
@@ -398,7 +398,7 @@ function renderItems() {
     const sum = el('span');
     sum.dataset.sum = p.id;
     return el('div', { className: 'group' },
-      el('div', { className: 'group-head' }, el('b', { textContent: nameOf(p) + ' ซื้อ' }), sum),
+      el('div', { className: 'group-head' }, avatar(k), el('b', { textContent: nameOf(p) + ' ซื้อ' }), sum),
       ...s.items.filter(it => it.by === p.id).map(itemBox),
       el('div', { className: 'row' }, food, drink));
   }));
