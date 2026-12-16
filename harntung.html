@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หารค่าข้าว</title>
+
+<!-- SEO -->
+<meta name="description" content="หารค่าข้าวรายบ้าน ต่างคนต่างซื้อมากินด้วยกัน หารตามจำนวนคน แยกคนกินเหล้า แล้วสรุปให้ว่าบ้านไหนต้องโอนให้บ้านไหน เท่าไร">
+<meta name="keywords" content="หารค่าข้าว, หารค่าอาหาร, หารรายบ้าน, คำนวณค่าอาหาร, แชร์ค่าอาหาร, bill splitter">
+<meta name="robots" content="index, follow">
+<meta name="format-detection" content="telephone=no">
+
+<!-- Open Graph (Facebook, LINE, Messenger) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="หารค่าข้าว">
+<meta property="og:title" content="🍚 หารค่าข้าว — หารรายบ้าน ง่ายๆ">
+<meta property="og:description" content="ต่างคนต่างซื้อมากินด้วยกัน ใส่ว่าบ้านไหนซื้ออะไร แล้วดูว่าใครต้องโอนให้ใคร เท่าไร">
+<meta property="og:locale" content="th_TH">
+<!-- TODO: เมื่อมีโดเมนและรูปแล้ว ใส่ URL เต็มแล้วเอา comment ออก
+<meta property="og:url" content="https://YOUR-DOMAIN/harntung.html">
+<meta property="og:image" content="https://YOUR-DOMAIN/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="หารค่าข้าว">
+<link rel="canonical" href="https://YOUR-DOMAIN/harntung.html">
+-->
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="🍚 หารค่าข้าว — หารรายบ้าน ง่ายๆ">
+<meta name="twitter:description" content="ต่างคนต่างซื้อมากินด้วยกัน ใส่ว่าบ้านไหนซื้ออะไร แล้วดูว่าใครต้องโอนให้ใคร เท่าไร">
+<!-- TODO: <meta name="twitter:image" content="https://YOUR-DOMAIN/og-image.png"> -->
+
+<!-- Mobile / icon -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta name="application-name" content="หารค่าข้าว">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="หารค่าข้าว">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%9A%3C/text%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #fff; --text: #1c1c1a; --muted: #777771;
+    --line: #e7e7e2; --accent: #1c1c1a; --on-accent: #fff; --danger: #c0392b; --get: #157f3d; --give: #c2410c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110; --card: #1b1b1a; --text: #f0f0ec; --muted: #92928b;
+      --line: #2e2e2b; --accent: #f0f0ec; --on-accent: #111110; --danger: #ff7b6e; --get: #4ade80; --give: #fb923c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Noto Sans Thai", "Leelawadee UI", sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 520px; margin: 0 auto; padding: 28px 16px calc(48px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  h2 { font-size: 13px; font-weight: 500; color: var(--muted); margin: 0 0 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 16px; margin-bottom: 12px;
+  }
+  input, select, button { font: inherit; color: inherit; }
+  input, select {
+    width: 100%; min-width: 0; height: 44px; padding: 0 12px;
+    background: var(--bg); border: 1px solid transparent; border-radius: 10px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  button {
+    min-height: 44px; border: 1px solid var(--line); border-radius: 10px;
+    background: transparent; cursor: pointer; padding: 0 14px;
+  }
+  button:disabled { opacity: .35; cursor: default; }
+  .primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); width: 100%; }
+  .link { border: 0; color: var(--muted); font-size: 14px; padding: 0 6px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .stack { display: grid; gap: 8px; }
+  .stepper { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .stepper button { width: 44px; padding: 0; font-size: 20px; border-radius: 50%; }
+  .stepper output { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .item { padding: 12px 0; border-top: 1px solid var(--line); }
+  .item:first-child { border-top: 0; padding-top: 0; }
+  .item:last-child { padding-bottom: 12px; }
+  .item .price { width: 104px; flex: none; text-align: right; }
+  .item .del { width: 44px; flex: none; padding: 0; border: 0; color: var(--muted); font-size: 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { border-radius: 999px; font-size: 14px; color: var(--muted); max-width: 100%; overflow-wrap: anywhere; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip:not(.on):not(.kind) { text-decoration: line-through; }
+  .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+  .warn { font-size: 14px; color: var(--danger); margin: 8px 0 0; }
+  .line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
+  .line > :first-child { min-width: 0; overflow-wrap: anywhere; }
+  .line b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .line + .line { border-top: 1px solid var(--line); }
+  .total { font-size: 18px; }
+  .sub { font-size: 13px; color: var(--muted); margin: 18px 0 2px; }
+  .empty { color: var(--muted); font-size: 14px; margin: 0; }
+  .group { padding: 16px 0; border-top: 1px solid var(--line); }
+  .group:first-child { border-top: 0; padding-top: 0; }
+  .group:last-child { padding-bottom: 0; }
+  .group-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 8px; }
+  .group-head b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .group-head span { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .group .item, .group .item:last-child { border-top: 0; padding: 0 0 12px; }
+  .house { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .house:first-child { border-top: 0; padding-top: 0; }
+  .house:last-child { padding-bottom: 0; }
+  .counter { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+  .counter > span:first-child { min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
+  .counter .ctl { display: flex; align-items: center; flex: none; }
+  .counter button { width: 44px; padding: 0; font-size: 18px; border-radius: 50%; }
+  .counter output { min-width: 40px; text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hero {
+    border-radius: 14px; padding: 20px 18px; text-align: center; color: #fff;
+    background: linear-gradient(135deg, #ff8a3d, #f0506e);
+  }
+  .hero small { display: block; font-size: 13px; opacity: .9; }
+  .hero strong { display: block; font-size: 38px; line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .avatar {
+    width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    color: #fff; font-weight: 600; background: var(--c);
+  }
+  .people { display: grid; gap: 8px; margin-top: 8px; }
+  .person { position: relative; background: var(--bg); border-radius: 14px; padding: 12px; }
+  .person .top { display: flex; align-items: center; gap: 10px; }
+  .person .who { flex: 1; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+  .person .who b { font-weight: 600; }
+  .person .who small { display: block; font-size: 12px; color: var(--muted); }
+  .person .amt { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 10px; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: var(--c); }
+  .meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .badge { padding: 2px 10px; border-radius: 99px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .badge.get { color: var(--get); background: color-mix(in srgb, var(--get) 13%, transparent); }
+  .badge.give { color: var(--give); background: color-mix(in srgb, var(--give) 13%, transparent); }
+  .badge.even { color: var(--muted); background: var(--line); }
+  .transfer {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px;
+    border: 1px dashed var(--line); border-radius: 14px; padding: 14px 10px; margin-top: 8px;
+  }
+  .party { display: grid; justify-items: center; gap: 4px; min-width: 0; font-size: 13px; text-align: center; overflow-wrap: anywhere; }
+  .party span:last-child { max-width: 100%; }
+  .flow { text-align: center; align-self: center; line-height: 1.2; }
+  .flow b { display: block; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .flow small { font-size: 12px; color: var(--muted); }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: -16px; color: var(--muted); font-size: 14px; text-decoration: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← Toolkit</a>
+  <header>
+    <h1>🍚 หารค่าข้าว</h1>
+    <button class="link" id="reset">ล้างข้อมูล</button>
+  </header>
+
+  <section class="card">
+    <h2>1. วันนี้มีกี่บ้าน</h2>
+    <div class="stepper">
+      <button id="minus" aria-label="ลดจำนวน">−</button>
+      <output id="count"></output>
+      <button id="plus" aria-label="เพิ่มจำนวน">+</button>
+    </div>
+    <div id="names"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. บ้านไหนซื้ออะไร เท่าไร</h2>
+    <div id="items"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. สรุป</h2>
+    <div id="result"></div>
+  </section>
+</main>
+
+<script>
+const KEY = 'harn-kha-khao-v1-house';
+const MAX_PEOPLE = 50;
+const fresh = () => ({
+  seq: 3,
+  people: [1, 2, 3].map(id => ({ id, name: '' })),
+  items: []
+});
+
+function load() {
+  let d = fresh();
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && Array.isArray(saved.people) && saved.people.length && Array.isArray(saved.items)) d = saved;
+  } catch {}
+  d.items.forEach(it => { if (!d.people.some(p => p.id === it.by)) it.by = d.people[0].id; });
+  return d;
+}
+let s = load();
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+};
+const nameOf = p => p.name.trim() || 'บ้านที่ ' + (s.people.indexOf(p) + 1);
+const headsOf = p => p.heads || 1;
+const labelOf = p => `${nameOf(p)} (${headsOf(p)} คน)`;
+// น้ำหนักการหารของแต่ละบ้าน สำหรับรายการนี้
+const weightOf = (it, p) => {
+  if (it.drink && it.off.includes(p.id)) return 0;
+  return it.drink ? Math.min(it.n?.[p.id] ?? headsOf(p), headsOf(p)) : headsOf(p);
+};
+function counter(label, value, min, max, set) {
+  const btn = (txt, d, aria) => {
+    const b = el('button', { textContent: txt, ariaLabel: aria + ' ' + label, disabled: value + d < min || value + d > max });
+    b.onclick = () => set(value + d);
+    return b;
+  };
+  return el('div', { className: 'counter' }, el('span', { textContent: label }),
+    el('span', { className: 'ctl' }, btn('−', -1, 'ลด'), el('output', { value }), btn('+', 1, 'เพิ่ม')));
+}
+const num = v => {
+  const n = parseFloat(String(v).replace(/,/g, ''));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+const satang = v => Math.round(num(v) * 100);
+const baht = c => (c / 100).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
+};
+
+function calculate() {
+  const owe = s.people.map(() => 0);
+  const paid = s.people.map(() => 0);
+  const warns = [];
+  let total = 0, turn = 0;
+
+  s.items.forEach((it, i) => {
+    const price = satang(it.price);
+    if (!price) return;
+    const w = s.people.map(p => weightOf(it, p));
+    const who = s.people.map((p, k) => k).filter(k => w[k] > 0);
+    if (!who.length) {
+      warns.push(`"${it.name.trim() || 'รายการที่ ' + (i + 1)}" ยังไม่ได้เลือกบ้านที่จะหาร`);
+      return;
+    }
+    total += price;
+    paid[s.people.findIndex(p => p.id === it.by)] += price;
+    const W = who.reduce((a, k) => a + w[k], 0);
+    let rest = price;
+    who.forEach(k => { const x = Math.floor(price * w[k] / W); owe[k] += x; rest -= x; });
+    // เศษสตางค์ ให้บ้านที่เศษเยอะสุดก่อน ถ้าเท่ากันก็วนแจก
+    const from = turn % who.length;
+    [...who.slice(from), ...who.slice(0, from)]
+      .sort((a, b) => (price * w[b] % W) - (price * w[a] % W))
+      .slice(0, rest).forEach(k => owe[k]++);
+    turn += rest;
+  });
+
+  const transfers = [];
+  const bal = owe.map((o, k) => ({ k, v: paid[k] - o }));
+  const debt = bal.filter(x => x.v < 0).map(x => ({ k: x.k, v: -x.v })).sort((a, b) => b.v - a.v);
+  const cred = bal.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  let a = 0, b = 0;
+  while (a < debt.length && b < cred.length) {
+    const amt = Math.min(debt[a].v, cred[b].v);
+    transfers.push({ from: debt[a].k, to: cred[b].k, amt });
+    if (!(debt[a].v -= amt)) a++;
+    if (!(cred[b].v -= amt)) b++;
+  }
+  return { owe, paid, total, transfers, warns };
+}
+
+const COLORS = ['#f0506e', '#e8710a', '#0f9d8a', '#3b6fe0', '#8b5cf6', '#c026a3', '#5b8c1a', '#9a6b4f'];
+const colorOf = k => COLORS[k % COLORS.length];
+function avatar(k) {
+  const p = s.people[k];
+  // ตัวอักษรแรกของชื่อ โดยข้ามคำว่า "บ้าน" และสระหน้าของภาษาไทย
+  const base = p.name.trim().replace(/^บ้าน\s*/, '').replace(/^[เแโใไ]+/, '');
+  const e = el('span', { className: 'avatar', textContent: ([...base][0] || String(k + 1)).toUpperCase() });
+  e.style.setProperty('--c', colorOf(k));
+  return e;
+}
+
+function renderResult() {
+  const r = calculate(), out = $('result');
+  out.replaceChildren();
+  r.warns.forEach(w => out.append(el('p', { className: 'warn', textContent: w })));
+  if (!r.total) {
+    out.append(el('p', { className: 'empty', textContent: 'ใส่ราคาของเพื่อเริ่มคำนวณ' }));
+    return;
+  }
+  const shareTitle = 'ส่วนที่แต่ละบ้านต้องออก';
+  const order = s.people.map((p, k) => k).sort((a, b) => r.owe[b] - r.owe[a]);
+  r.transfers.sort((a, b) => b.amt - a.amt);
+  const heads = s.people.reduce((a, p) => a + headsOf(p), 0);
+
+  out.append(el('div', { className: 'hero' },
+    el('small', { textContent: 'ยอดรวมมื้อนี้' }),
+    el('strong', { textContent: '฿' + baht(r.total) }),
+    el('small', { textContent: `${s.people.length} บ้าน · ${heads} คน` })));
+
+  out.append(el('p', { className: 'sub', textContent: shareTitle + ' (มากไปน้อย)' }));
+  out.append(el('div', { className: 'people' }, ...order.map(k => {
+    const p = s.people[k], pct = r.owe[k] / r.total * 100;
+    const fill = el('i');
+    fill.style.width = pct + '%';
+    const bar = el('div', { className: 'bar' }, fill);
+    bar.style.setProperty('--c', colorOf(k));
+    const who = el('span', { className: 'who' }, el('b', { textContent: nameOf(p) }));
+    who.append(el('small', { textContent: headsOf(p) + ' คน' }));
+    const meta = el('div', { className: 'meta' }, el('span', { textContent:
+      r.paid[k] ? `ซื้อมา ฿${baht(r.paid[k])}` : 'ไม่ได้ซื้อ' }));
+    const net = r.paid[k] - r.owe[k];
+    meta.append(el('span', {
+      className: 'badge ' + (net > 0 ? 'get' : net < 0 ? 'give' : 'even'),
+      textContent: net > 0 ? `รอรับ ฿${baht(net)}` : net < 0 ? `ต้องโอน ฿${baht(-net)}` : 'ไม่ต้องโอน'
+    }));
+    return el('div', { className: 'person' },
+      el('div', { className: 'top' }, avatar(k), who, el('span', { className: 'amt', textContent: '฿' + baht(r.owe[k]) })),
+      bar, meta);
+  })));
+
+  out.append(el('p', { className: 'sub', textContent: 'ต้องโอน' }));
+  if (!r.transfers.length) {
+    out.append(el('p', { className: 'empty', textContent: 'ไม่มีบ้านไหนต้องโอน 🎉' }));
+  }
+  const party = k => el('div', { className: 'party' }, avatar(k), el('span', { textContent: nameOf(s.people[k]) }));
+  r.transfers.forEach(t => out.append(el('div', { className: 'transfer' },
+    party(t.from),
+    el('div', { className: 'flow' },
+      el('small', { textContent: 'โอนให้' }),
+      el('b', { textContent: '฿' + baht(t.amt) }),
+      el('small', { textContent: '──→' })),
+    party(t.to))));
+
+  const btn = el('button', { className: 'primary', textContent: 'คัดลอกสรุป' });
+  btn.style.marginTop = '16px';
+  btn.onclick = async () => {
+    const text = [
+      `🍚 หารค่าข้าว ยอดรวม ฿${baht(r.total)}`, '',
+      'แต่ละบ้านซื้อมา', ...order.map(k => `• ${nameOf(s.people[k])}  ฿${baht(r.paid[k])}`), '',
+      shareTitle,
+      ...order.map(k => `• ${labelOf(s.people[k])}  ฿${baht(r.owe[k])}`), '',
+      'ต้องโอน',
+      ...(r.transfers.length
+        ? r.transfers.map(t => `• ${nameOf(s.people[t.from])} → ${nameOf(s.people[t.to])}  ฿${baht(t.amt)}`)
+        : ['• ไม่มีบ้านไหนต้องโอน'])
+    ].join('\n');
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {
+      const t = el('textarea', { value: text });
+      document.body.append(t); t.select();
+      ok = document.execCommand('copy'); t.remove();
+    }
+    btn.textContent = ok ? 'คัดลอกแล้ว ✓' : 'คัดลอกไม่สำเร็จ';
+    setTimeout(() => btn.textContent = 'คัดลอกสรุป', 1500);
+  };
+  out.append(btn);
+}
+
+function itemBox(it) {
+  const name = el('input', { value: it.name, placeholder: it.drink ? 'ชื่อเหล้า / เบียร์' : 'ชื่อเมนู' });
+  name.oninput = () => { it.name = name.value; update(); };
+  const price = el('input', { className: 'price', value: it.price, placeholder: 'ราคา', inputMode: 'decimal' });
+  price.oninput = () => { it.price = price.value; update(); };
+  const del = el('button', { className: 'del', textContent: '×', ariaLabel: 'ลบรายการ' });
+  del.onclick = () => { s.items.splice(s.items.indexOf(it), 1); renderItems(); update(); };
+
+  const kind = el('button', {
+    className: 'chip kind' + (it.drink ? ' on' : ''),
+    textContent: it.drink ? '🍺 เหล้า' : '🍛 อาหาร'
+  });
+  kind.onclick = () => { it.drink = !it.drink; if (!it.drink) { it.off = []; delete it.n; } renderItems(); update(); };
+
+  const box = el('div', { className: 'item' },
+    el('div', { className: 'row' }, name, price, del),
+    el('div', { className: 'chips' }, kind));
+  if (it.drink) {
+    box.append(el('p', { className: 'hint', textContent: 'แต่ละบ้านกินกี่คน (ไม่กินเลยให้ลดเป็น 0)' }));
+    box.append(...s.people.map(p => counter(nameOf(p), weightOf(it, p), 0, headsOf(p), v => {
+      it.off = it.off.filter(x => x !== p.id);
+      (it.n ??= {})[p.id] = v;
+      if (v === headsOf(p)) delete it.n[p.id];
+      renderItems(); update();
+    })));
+  } else {
+    box.querySelector('.chips').append(el('span', { className: 'hint', style: 'margin:0;align-self:center', textContent: 'หารตามจำนวนคน' }));
+  }
+  return box;
+}
+
+function renderItems() {
+  $('items').replaceChildren(...s.people.map(p => {
+    const food = el('button', { textContent: '+ เมนู', style: 'flex:1' });
+    food.onclick = () => addItem(false, p.id);
+    const drink = el('button', { textContent: '+ เหล้า', style: 'flex:1' });
+    drink.onclick = () => addItem(true, p.id);
+    const sum = el('span');
+    sum.dataset.sum = p.id;
+    return el('div', { className: 'group' },
+      el('div', { className: 'group-head' }, el('b', { textContent: nameOf(p) + ' ซื้อ' }), sum),
+      ...s.items.filter(it => it.by === p.id).map(itemBox),
+      el('div', { className: 'row' }, food, drink));
+  }));
+}
+
+function renderSums() {
+  document.querySelectorAll('[data-sum]').forEach(e => {
+    const sum = s.items.filter(it => it.by === Number(e.dataset.sum)).reduce((a, it) => a + satang(it.price), 0);
+    e.textContent = sum ? '฿' + baht(sum) : 'ไม่ได้ซื้อ';
+  });
+}
+
+function renderPeople() {
+  $('count').value = s.people.length;
+  $('minus').disabled = s.people.length <= 1;
+  $('plus').disabled = s.people.length >= MAX_PEOPLE;
+  $('names').replaceChildren(...s.people.map((p, k) => {
+    const i = el('input', { value: p.name, placeholder: `บ้านที่ ${k + 1} เช่น บ้านเพชร` });
+    i.oninput = () => { p.name = i.value; renderItems(); update(); };
+    return el('div', { className: 'house' }, i,
+      counter('มากี่คน', headsOf(p), 1, 99, v => { p.heads = v; renderAll(); }));
+  }));
+  const all = s.people.reduce((a, p) => a + headsOf(p), 0);
+  $('names').append(el('p', { className: 'hint', textContent: `รวมทั้งหมด ${all} คน` }));
+}
+
+function update() { save(); renderSums(); renderResult(); }
+function renderAll() {
+  renderPeople(); renderItems(); update();
+}
+
+$('plus').onclick = () => {
+  if (s.people.length >= MAX_PEOPLE) return;
+  s.people.push({ id: ++s.seq, name: '' }); renderAll();
+};
+$('minus').onclick = () => {
+  if (s.people.length <= 1) return;
+  const { id } = s.people.pop();
+  s.items.forEach(it => {
+    it.off = it.off.filter(x => x !== id);
+    if (it.n) delete it.n[id];
+    if (it.by === id) it.by = s.people[0].id;
+  });
+  renderAll();
+};
+const addItem = (drink, by = s.people[0].id) => {
+  s.items.push({ name: '', price: '', drink, off: [], by });
+  renderItems(); update();
+  const box = [...$('items').children[s.people.findIndex(p => p.id === by)].querySelectorAll('.item')].at(-1);
+  box.querySelector('input').focus();
+};
+$('reset').onclick = () => {
+  if (confirm('ล้างข้อมูลทั้งหมด?')) { s = fresh(); renderAll(); }
+};
+
+renderAll();
+</script>
+</body>
+</html>

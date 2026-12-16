@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolkit</title>
+
+<meta name="description" content="รวมเครื่องมือเล็กๆ ใช้ง่ายบนเว็บ ทั้งมือถือและคอมพิวเตอร์">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Toolkit">
+<meta property="og:title" content="🧰 Toolkit">
+<meta property="og:description" content="รวมเครื่องมือเล็กๆ ใช้ง่ายบนเว็บ ทั้งมือถือและคอมพิวเตอร์">
+<meta property="og:locale" content="th_TH">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="🧰 Toolkit">
+<meta name="twitter:description" content="รวมเครื่องมือเล็กๆ ใช้ง่ายบนเว็บ ทั้งมือถือและคอมพิวเตอร์">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B0%3C/text%3E%3C/svg%3E">
+
+<style>
+  :root { --bg: #f6f6f4; --card: #fff; --text: #1c1c1a; --muted: #777771; --line: #e7e7e2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111110; --card: #1b1b1a; --text: #f0f0ec; --muted: #92928b; --line: #2e2e2b; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Noto Sans Thai", "Leelawadee UI", sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px calc(48px + env(safe-area-inset-bottom)); }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+  .tool {
+    display: flex; flex-direction: column; gap: 4px; padding: 18px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    color: inherit; text-decoration: none; transition: transform .15s, box-shadow .15s;
+  }
+  .tool:hover, .tool:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 24px #0000000f; outline: none; }
+  .tool:focus-visible { border-color: var(--text); }
+  .icon {
+    width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+    font-size: 28px; background: var(--c); margin-bottom: 10px;
+  }
+  .tool b { font-weight: 600; font-size: 17px; }
+  .tool span:last-child { font-size: 14px; color: var(--muted); }
+  .empty { color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .tool { transition: none; } .tool:hover { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🧰 Toolkit</h1>
+    <p>รวมเครื่องมือเล็กๆ ไว้ใช้งาน</p>
+  </header>
+  <div class="grid" id="tools"></div>
+</main>
+
+<script>
+// เพิ่มเครื่องมือใหม่: เติม 1 รายการใน array นี้
+const tools = [
+  {
+    icon: '🍚',
+    name: 'หารค่าข้าว',
+    description: 'ต่างคนต่างซื้อมากินด้วยกัน หารเป็นบ้าน แล้วดูว่าใครต้องโอนให้ใคร',
+    href: 'harntung.html',
+    color: 'linear-gradient(135deg, #ff8a3d, #f0506e)'
+  },
+];
+
+document.getElementById('tools').append(...tools.map(t => {
+  const a = Object.assign(document.createElement('a'), { className: 'tool', href: t.href });
+  const icon = Object.assign(document.createElement('span'), { className: 'icon', textContent: t.icon });
+  icon.style.setProperty('--c', t.color);
+  a.append(icon,
+    Object.assign(document.createElement('b'), { textContent: t.name }),
+    Object.assign(document.createElement('span'), { textContent: t.description }));
+  return a;
+}));
+</script>
+</body>
+</html>
