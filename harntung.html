@@ -143,6 +143,17 @@
   .flow b { display: block; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .flow small { font-size: 12px; color: var(--muted); }
   .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: -16px; color: var(--muted); font-size: 14px; text-decoration: none; }
+  .bought { display: grid; gap: 8px; margin-top: 8px; }
+  .bought .shop { border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .bought .top { display: flex; align-items: center; gap: 10px; }
+  .bought .top b { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .bought .top span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bought .top span.none { font-weight: 400; font-size: 13px; color: var(--muted); }
+  .bought ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .bought li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; border-top: 1px solid var(--line); }
+  .bought li:last-child { padding-bottom: 0; }
+  .bought li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .bought li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -281,6 +292,9 @@ function avatar(k) {
   return e;
 }
 
+const itemsOf = p => s.items.filter(it => it.by === p.id && satang(it.price) && s.people.some(q => weightOf(it, q) > 0));
+const itemLabel = it => (it.drink ? '🍺 ' : '🍛 ') + (it.name.trim() || (it.drink ? 'เหล้า' : 'เมนู'));
+
 function renderResult() {
   const r = calculate(), out = $('result');
   out.replaceChildren();
@@ -320,6 +334,17 @@ function renderResult() {
       bar, meta);
   })));
 
+  out.append(el('p', { className: 'sub', textContent: 'บ้านไหนซื้ออะไร' }));
+  out.append(el('div', { className: 'bought' }, ...s.people.map((p, k) => {
+    const items = itemsOf(p);
+    const box = el('div', { className: 'shop' }, el('div', { className: 'top' },
+      avatar(k), el('b', { textContent: nameOf(p) }),
+      el('span', items.length ? { textContent: '฿' + baht(r.paid[k]) } : { className: 'none', textContent: 'ไม่ได้ซื้อ' })));
+    if (items.length) box.append(el('ul', {}, ...items.map(it => el('li', {},
+      el('span', { textContent: itemLabel(it) }), el('span', { textContent: '฿' + baht(satang(it.price)) })))));
+    return box;
+  })));
+
   out.append(el('p', { className: 'sub', textContent: 'ต้องโอน' }));
   if (!r.transfers.length) {
     out.append(el('p', { className: 'empty', textContent: 'ไม่มีบ้านไหนต้องโอน 🎉' }));
@@ -338,7 +363,10 @@ function renderResult() {
   btn.onclick = async () => {
     const text = [
       `🍚 หารค่าข้าว ยอดรวม ฿${baht(r.total)}`, '',
-      'แต่ละบ้านซื้อมา', ...order.map(k => `• ${nameOf(s.people[k])}  ฿${baht(r.paid[k])}`), '',
+      'บ้านไหนซื้ออะไร',
+      ...s.people.flatMap((p, k) => itemsOf(p).length
+        ? [`• ${nameOf(p)}  ฿${baht(r.paid[k])}`, ...itemsOf(p).map(it => `   - ${itemLabel(it)}  ฿${baht(satang(it.price))}`)]
+        : [`• ${nameOf(p)}  ไม่ได้ซื้อ`]), '',
       shareTitle,
       ...order.map(k => `• ${labelOf(s.people[k])}  ฿${baht(r.owe[k])}`), '',
       'ต้องโอน',
