@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>การ์ดฝึกฝนการฟัง</title>
+
+<meta name="description" content="การ์ดฝึกฝนการฟังสำหรับเด็ก 5-8 ขวบ 60 ใบ อ่านให้ฟังแล้วตอบคำถาม 4 ข้อ">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="การ์ดฝึกฝนการฟัง">
+<meta property="og:title" content="💡 การ์ดฝึกฝนการฟัง">
+<meta property="og:description" content="การ์ดฝึกฝนการฟังสำหรับเด็ก 5-8 ขวบ 60 ใบ อ่านให้ฟังแล้วตอบคำถาม 4 ข้อ">
+<meta property="og:locale" content="th_TH">
+<meta property="og:url" content="https://toolkit-bh7.pages.dev/listening-card/">
+<link rel="canonical" href="https://toolkit-bh7.pages.dev/listening-card/">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#faf7f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A1%3C/text%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="../">‹ Toolkit</a>
+    <a href="review.html">ดูเฉลยทั้งหมด</a>
+    <button id="shuffle" type="button" aria-pressed="false">🔀 สุ่มลำดับ</button>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+  <section class="card" id="card" aria-live="polite">
+    <div class="deco a"></div><div class="deco b"></div>
+    <header>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5-5 5-5 9a3 3 0 0 1-6 0M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/></svg>
+      <div>
+        <h1>การ์ดฝึกฝนการฟัง</h1>
+        <p class="hint">ผู้ปกครอง/คุณครูอ่านให้ฟัง แล้วให้เด็กตอบคำถาม</p>
+      </div>
+    </header>
+    <p class="story"><span id="time"></span><span id="sentence"></span></p>
+    <ol id="questions"></ol>
+  </section>
+
+  <nav>
+    <button id="prev" type="button" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <select id="page" aria-label="เลือกหน้า"></select>
+    <button id="next" type="button" aria-label="ถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
+</main>
+
+<script>
+// ข้อมูลการ์ดอยู่ในไฟล์ cards.json
+let cards = [];
+
+// สีประจำการ์ด [สีเข้ม, สีอ่อน] วนไปทีละใบ
+const tones = [['#e07a5f', '#fbe9e3'], ['#5f9e78', '#e6f2ea'], ['#8b7bc7', '#eeebf8'], ['#d99a2b', '#fbf0d9']];
+
+const $ = id => document.getElementById(id);
+let order = [], at = 0, shuffled = false;
+
+function show(i) {
+  if (!cards.length) return;
+  at = Math.max(0, Math.min(cards.length - 1, i));
+  const { time, sentence, questions } = cards[order[at]];
+  $('time').textContent = time;
+  $('sentence').textContent = sentence;
+  $('questions').replaceChildren(...questions.map(q => Object.assign(document.createElement('li'), { textContent: q.q })));
+  $('page').value = at;
+  const [accent, soft] = tones[at % tones.length];
+  document.documentElement.style.setProperty('--accent', accent);
+  document.documentElement.style.setProperty('--soft', soft);
+  $('bar').style.width = `${(at + 1) / cards.length * 100}%`;
+  $('prev').disabled = at === 0;
+  $('next').disabled = at === cards.length - 1;
+}
+
+$('page').onchange = e => show(+e.target.value);
+$('prev').onclick = () => show(at - 1);
+$('next').onclick = () => show(at + 1);
+$('shuffle').onclick = () => {
+  shuffled = !shuffled;
+  order = cards.map((_, i) => i);
+  if (shuffled) for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  $('shuffle').textContent = shuffled ? '🔢 เรียงตามเดิม' : '🔀 สุ่มลำดับ';
+  $('shuffle').setAttribute('aria-pressed', shuffled);
+  show(0);
+};
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowLeft') show(at - 1);
+  if (e.key === 'ArrowRight') show(at + 1);
+});
+
+let start;
+$('card').addEventListener('touchstart', e => { start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+$('card').addEventListener('touchend', e => {
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.x;
+  const dy = e.changedTouches[0].clientY - start.y;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(at + (dx < 0 ? 1 : -1));
+});
+
+fetch('cards.json')
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(data => {
+    cards = data;
+    order = cards.map((_, i) => i);
+    $('page').append(...cards.map((_, i) => new Option(`${i + 1} / ${cards.length}`, i)));
+    show(0);
+  })
+  .catch(() => { $('sentence').textContent = 'โหลดข้อมูลการ์ดไม่สำเร็จ'; });
+</script>
+</body>
+</html>

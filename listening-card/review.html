@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เฉลย — การ์ดฝึกฝนการฟัง</title>
+
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#faf7f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="review">
+  <div class="top"><a href="./">‹ กลับไปที่การ์ด</a></div>
+  <h1>คำถามและคำตอบทั้งหมด <span id="count"></span></h1>
+  <div class="list" id="list"></div>
+</main>
+
+<script>
+const el = (tag, props, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+
+fetch('cards.json')
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(cards => {
+    document.getElementById('count').textContent = `(${cards.length} ใบ)`;
+    document.getElementById('list').append(...cards.map((c, i) =>
+      el('article', { className: 'item' },
+        el('h2', {}, el('small', { textContent: `ใบที่ ${i + 1} · ${c.time}` }), c.sentence),
+        el('ol', {}, ...c.questions.map(({ q, a }) =>
+          el('li', {}, el('span', {}, q, el('b', { textContent: `ตอบ: ${a}` }))))))));
+  })
+  .catch(() => { document.getElementById('list').textContent = 'โหลดข้อมูลการ์ดไม่สำเร็จ'; });
+</script>
+</body>
+</html>

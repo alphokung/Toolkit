@@ -1,0 +1,67 @@
+:root { color-scheme: only light; --bg: #faf7f2; --text: #2f2b28; --muted: #8a827a; --accent: #e07a5f; --soft: #fbe9e3; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Noto Sans Thai", "Leelawadee UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+main {
+  max-width: 640px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.top a { color: var(--muted); text-decoration: none; padding: 10px 0; }
+.progress { height: 6px; border-radius: 6px; background: #ece6de; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); border-radius: 6px; transition: width .25s; }
+
+.card {
+  position: relative; overflow: hidden; flex: 1; background: #fff; border-radius: 32px;
+  box-shadow: 0 12px 36px #5a463214; padding: clamp(20px, 5vw, 36px);
+  display: flex; flex-direction: column; gap: 20px; touch-action: pan-y;
+}
+.deco { position: absolute; pointer-events: none; }
+.deco.a { width: 130px; height: 130px; border-radius: 50%; background: var(--soft); top: -55px; right: -45px; }
+.deco.b { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); top: 24px; right: 26px; opacity: .7; }
+header { position: relative; display: flex; align-items: center; gap: 14px; padding-right: 36px; }
+header svg { flex: none; width: 48px; height: 48px; padding: 11px; border-radius: 16px; background: var(--soft); color: var(--accent); }
+h1 { margin: 0; font-size: clamp(19px, 5vw, 24px); line-height: 1.5; }
+.hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.story {
+  position: relative; flex: 1; margin: 0; padding: 24px 12px; border-radius: 24px; background: var(--soft);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+}
+#time, #sentence { font-size: clamp(24px, 6.4vw, 36px); font-weight: 700; line-height: 1.7; text-wrap: balance; }
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: clamp(17px, 4.4vw, 20px); counter-reset: q; }
+li { display: flex; align-items: center; gap: 12px; counter-increment: q; }
+li::before {
+  content: counter(q); flex: none; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--soft); font-size: 14px; font-weight: 700;
+}
+
+nav { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 12px; }
+button, select { font: inherit; color: var(--text); border: 0; cursor: pointer; touch-action: manipulation; }
+nav button {
+  height: 64px; border-radius: 50%; background: #fff; box-shadow: 0 4px 14px #5a46321a;
+  display: grid; place-items: center; padding: 0;
+}
+nav button svg { width: 28px; height: 28px; }
+nav #next { background: var(--accent); color: #fff; }
+button:disabled { opacity: .3; cursor: default; }
+select { justify-self: center; min-height: 44px; padding: 0 16px; border-radius: 99px; background: transparent; font-weight: 600; text-align: center; }
+#shuffle { min-height: 44px; padding: 0 16px; border-radius: 99px; background: #fff; box-shadow: 0 2px 10px #5a463214; font-size: 14px; }
+#shuffle[aria-pressed="true"] { background: var(--text); color: #fff; }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .progress i { transition: none; } }
+
+/* หน้ารีวิว */
+.review { max-width: 960px; }
+.review h1 { font-size: 22px; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 12px; }
+.item { background: #fff; border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px #5a46320f; }
+.item h2 { margin: 0 0 12px; font-size: 18px; line-height: 1.6; }
+.item h2 small { display: block; font-size: 13px; color: var(--muted); font-weight: 600; }
+.item ol { font-size: 16px; }
+.item li { align-items: flex-start; }
+.item li::before { width: 26px; height: 26px; font-size: 13px; }
+.item b { display: block; color: #3f7d5a; }
