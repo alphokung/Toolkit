@@ -65,3 +65,46 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .item li { align-items: flex-start; }
 .item li::before { width: 26px; height: 26px; font-size: 13px; }
 .item b { display: block; color: #3f7d5a; }
+
+/* หน้าการ์ด */
+.play { background: var(--soft); transition: background-color .3s; overflow-x: hidden; }
+.play main { gap: 12px; }
+.play .progress { height: 10px; background: #fff; }
+.play .stage { flex: 1; display: flex; flex-direction: column; }
+.play .buddy { width: 96px; height: 74px; align-self: center; margin-bottom: -12px; position: relative; z-index: 1; }
+.play .card { gap: 14px; padding: 18px 16px; border: 3px solid var(--text); box-shadow: 0 8px 0 var(--text); margin-bottom: 8px; }
+.play header { display: block; padding: 0; text-align: center; }
+.play .story { background: var(--soft); gap: 12px; padding: 16px 12px; }
+.play .story p { margin: 0; display: flex; flex-direction: column; }
+#speak { min-height: 44px; padding: 0 22px; border-radius: 99px; background: var(--text); color: #fff; font-weight: 600; }
+.play ol { gap: 8px; }
+.play li { gap: 0; }
+.play li::before { content: none; }
+.play li button {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left;
+  padding: 6px 12px; border-radius: 16px; background: #fff; border: 2px solid #ece6de;
+}
+.play li button::before {
+  content: counter(q); flex: none; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700;
+}
+.play li button span { flex: 1; min-width: 0; }
+.play li button b { flex-basis: 100%; padding-left: 40px; color: #2f6f4b; }
+.play li button b[hidden] { display: none; }
+.play li button[aria-expanded="true"] { border-color: var(--accent); background: var(--soft); }
+.play nav button { border: 3px solid var(--text); box-shadow: 0 5px 0 var(--text); }
+.play nav button:active:not(:disabled), #speak:active, .play li button:active { transform: translateY(3px); }
+.play nav button:active:not(:disabled) { box-shadow: 0 2px 0 var(--text); }
+.play select { background: #fff; }
+.confetti { position: fixed; top: -14px; width: 10px; height: 14px; border-radius: 3px; pointer-events: none; z-index: 9; }
+.play nav { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px; padding: 8px 16px 10px; background: var(--soft); }
+.play main { padding-bottom: env(safe-area-inset-bottom); }
+.play li button b { flex-basis: auto; margin-left: auto; padding-left: 0; }
+.play .hint { font-size: 12px; }
+
+/* การแตะบน iOS / Android */
+button, select, a { -webkit-tap-highlight-color: transparent; }
+button { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.tick { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; cursor: pointer; }
+.tick input { position: absolute; opacity: 0; pointer-events: none; margin: 0; }
+button:disabled .tick { pointer-events: none; }

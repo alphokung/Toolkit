@@ -25,27 +25,43 @@
 
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="play">
 <main>
   <div class="top">
     <a href="../../">‹ Toolkit</a>
     <a href="review.html">ดูเฉลยทั้งหมด</a>
-    <button id="shuffle" type="button" aria-pressed="false">🔀 สุ่มลำดับ</button>
+    <button id="shuffle" type="button" aria-pressed="false"><span>🔀 สุ่ม</span></button>
   </div>
   <div class="progress" aria-hidden="true"><i id="bar"></i></div>
 
-  <section class="card" id="card" aria-live="polite">
-    <div class="deco a"></div><div class="deco b"></div>
-    <header>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5-5 5-5 9a3 3 0 0 1-6 0M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/></svg>
-      <div>
+  <div class="stage">
+    <svg class="buddy" id="buddy" viewBox="0 0 120 92" aria-hidden="true">
+      <g fill="#fff" stroke="#2f2b28" stroke-width="3">
+        <ellipse cx="41" cy="30" rx="12" ry="27" transform="rotate(-12 41 30)"/>
+        <ellipse cx="79" cy="30" rx="12" ry="27" transform="rotate(12 79 30)"/>
+        <circle cx="60" cy="70" r="33"/>
+      </g>
+      <g fill="var(--accent)" opacity=".45">
+        <ellipse cx="41" cy="28" rx="5" ry="16" transform="rotate(-12 41 28)"/>
+        <ellipse cx="79" cy="28" rx="5" ry="16" transform="rotate(12 79 28)"/>
+        <circle cx="40" cy="74" r="6"/><circle cx="80" cy="74" r="6"/>
+      </g>
+      <g fill="#2f2b28"><circle cx="49" cy="64" r="4"/><circle cx="71" cy="64" r="4"/></g>
+      <path d="M52 74q8 9 16 0" fill="none" stroke="#2f2b28" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+
+    <section class="card" id="card" aria-live="polite">
+      <header>
         <h1>การ์ดฝึกฝนการฟัง</h1>
-        <p class="hint">ผู้ปกครอง/คุณครูอ่านให้ฟัง แล้วให้เด็กตอบคำถาม</p>
+        <p class="hint">อ่านให้เด็กฟัง แล้วแตะคำถามเพื่อดูเฉลย</p>
+      </header>
+      <div class="story">
+        <p><span id="time"></span><span id="sentence"></span></p>
+        <button id="speak" type="button"><span>🔊 ฟังเสียง</span></button>
       </div>
-    </header>
-    <p class="story"><span id="time"></span><span id="sentence"></span></p>
-    <ol id="questions"></ol>
-  </section>
+      <ol id="questions"></ol>
+    </section>
+  </div>
 
   <nav>
     <button id="prev" type="button" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -64,13 +80,74 @@ const tones = [['#e07a5f', '#fbe9e3'], ['#5f9e78', '#e6f2ea'], ['#8b7bc7', '#eee
 const $ = id => document.getElementById(id);
 let order = [], at = 0, shuffled = false;
 
+// Haptic: Android สั่นด้วย Vibration API ส่วน iOS Safari ไม่มี API นี้
+// จึงวางสวิตช์ของระบบ (โปร่งใส) ทับปุ่ม ให้การแตะจริงไปสลับสวิตช์ ซึ่ง iOS จะสั่นให้เอง
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const buzz = (pattern = 12) => { if (navigator.vibrate) navigator.vibrate(pattern); };
+
+function addIOSHaptic(button) {
+  if (!isIOS) return;
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  label.className = 'tick';
+  label.setAttribute('aria-hidden', 'true');
+  input.type = 'checkbox';
+  input.setAttribute('switch', '');
+  input.tabIndex = -1;
+  input.addEventListener('click', e => e.stopPropagation()); // ไม่ให้ปุ่มทำงานซ้ำสองครั้ง
+  label.append(input);
+  button.append(label);
+}
+
+function questionItem({ q, a }) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-expanded', 'false');
+  button.append(
+    Object.assign(document.createElement('span'), { textContent: q }),
+    Object.assign(document.createElement('b'), { textContent: a, hidden: true }));
+  button.onclick = () => {
+    const answer = button.querySelector('b');
+    answer.hidden = !answer.hidden;
+    button.setAttribute('aria-expanded', !answer.hidden);
+    if (document.querySelectorAll('#questions [aria-expanded="true"]').length === 4) celebrate();
+  };
+  addIOSHaptic(button);
+  const li = document.createElement('li');
+  li.append(button);
+  return li;
+}
+
+function animate(el, frames, duration) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate(frames, { duration, easing: 'cubic-bezier(.3,1.4,.6,1)' });
+}
+
+function celebrate() {
+  buzz([20, 60, 40]);
+  animate($('buddy'), [{ translate: '0 0' }, { translate: '0 -22px', rotate: '-8deg' }, { translate: '0 0', rotate: '8deg' }, { translate: '0 0' }], 700);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 36; i++) {
+    const bit = document.createElement('i');
+    bit.className = 'confetti';
+    bit.style.left = `${Math.random() * 100}vw`;
+    bit.style.background = tones[i % tones.length][0];
+    document.body.append(bit);
+    bit.animate([{ transform: 'translateY(0)' }, { transform: `translate(${Math.random() * 80 - 40}px, 105vh) rotate(${Math.random() * 720}deg)` }],
+      { duration: 1100 + Math.random() * 900, easing: 'ease-in', fill: 'forwards' }).onfinish = () => bit.remove();
+  }
+}
+
 function show(i) {
   if (!cards.length) return;
+  const from = at;
   at = Math.max(0, Math.min(cards.length - 1, i));
+  if (at !== from) animate($('card'), [{ translate: `${at > from ? 40 : -40}px 0`, opacity: .3 }, { translate: '0 0', opacity: 1 }], 280);
   const { time, sentence, questions } = cards[order[at]];
   $('time').textContent = time;
   $('sentence').textContent = sentence;
-  $('questions').replaceChildren(...questions.map(q => Object.assign(document.createElement('li'), { textContent: q.q })));
+  $('questions').replaceChildren(...questions.map(questionItem));
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  $('speak').firstElementChild.textContent = '🔊 ฟังเสียง';
   $('page').value = at;
   const [accent, soft] = tones[at % tones.length];
   document.documentElement.style.setProperty('--accent', accent);
@@ -81,6 +158,23 @@ function show(i) {
 }
 
 $('page').onchange = e => show(+e.target.value);
+for (const button of document.querySelectorAll('#shuffle, #speak, #prev, #next')) addIOSHaptic(button);
+document.addEventListener('click', e => { if (e.target.closest('button')) buzz(); }, true);
+$('page').addEventListener('change', () => buzz());
+document.addEventListener('touchstart', () => {}, { passive: true }); // ให้ :active ทำงานบน iOS
+
+if (!('speechSynthesis' in window)) $('speak').hidden = true;
+$('speak').onclick = () => {
+  if (!cards.length) return;
+  const { time, sentence } = cards[order[at]];
+  const voice = new SpeechSynthesisUtterance(`${time} ${sentence}`);
+  voice.lang = 'th-TH';
+  voice.rate = 1.05;
+  voice.onerror = e => { if (e.error !== 'canceled' && e.error !== 'interrupted') $('speak').firstElementChild.textContent = 'เครื่องนี้อ่านเสียงไม่ได้'; };
+  speechSynthesis.cancel();
+  speechSynthesis.speak(voice);
+  animate($('buddy'), [{ rotate: '0deg' }, { rotate: '-10deg' }, { rotate: '10deg' }, { rotate: '0deg' }], 600);
+};
 $('prev').onclick = () => show(at - 1);
 $('next').onclick = () => show(at + 1);
 $('shuffle').onclick = () => {
@@ -90,7 +184,7 @@ $('shuffle').onclick = () => {
     const j = Math.floor(Math.random() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
-  $('shuffle').textContent = shuffled ? '🔢 เรียงตามเดิม' : '🔀 สุ่มลำดับ';
+  $('shuffle').firstElementChild.textContent = shuffled ? '🔢 เรียง' : '🔀 สุ่ม';
   $('shuffle').setAttribute('aria-pressed', shuffled);
   show(0);
 };
@@ -107,8 +201,13 @@ $('card').addEventListener('touchend', e => {
   if (!start) return;
   const dx = e.changedTouches[0].clientX - start.x;
   const dy = e.changedTouches[0].clientY - start.y;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(at + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+    const before = at;
+    show(at + (dx < 0 ? 1 : -1));
+    if (at !== before) buzz();
+  }
 });
+$('card').addEventListener('touchcancel', () => { start = null; });
 
 fetch('cards.json')
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
