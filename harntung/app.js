@@ -1,192 +1,3 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>หารค่าข้าว</title>
-
-<!-- SEO -->
-<meta name="description" content="หารค่าข้าวรายบ้าน ต่างคนต่างซื้อมากินด้วยกัน หารตามจำนวนคน แยกคนกินเหล้า แล้วสรุปให้ว่าบ้านไหนต้องโอนให้บ้านไหน เท่าไร">
-<meta name="keywords" content="หารค่าข้าว, หารค่าอาหาร, หารรายบ้าน, คำนวณค่าอาหาร, แชร์ค่าอาหาร, bill splitter">
-<meta name="robots" content="index, follow">
-<meta name="format-detection" content="telephone=no">
-
-<!-- Open Graph (Facebook, LINE, Messenger) -->
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="หารค่าข้าว">
-<meta property="og:title" content="🍚 หารค่าข้าว — หารรายบ้าน ง่ายๆ">
-<meta property="og:description" content="ต่างคนต่างซื้อมากินด้วยกัน ใส่ว่าบ้านไหนซื้ออะไร แล้วดูว่าใครต้องโอนให้ใคร เท่าไร">
-<meta property="og:locale" content="th_TH">
-<meta property="og:url" content="https://toolkit-bh7.pages.dev/harntung">
-<meta property="og:image" content="https://toolkit-bh7.pages.dev/_media/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="หารค่าข้าว">
-<link rel="canonical" href="https://toolkit-bh7.pages.dev/harntung">
-
-<!-- Twitter / X -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="🍚 หารค่าข้าว — หารรายบ้าน ง่ายๆ">
-<meta name="twitter:description" content="ต่างคนต่างซื้อมากินด้วยกัน ใส่ว่าบ้านไหนซื้ออะไร แล้วดูว่าใครต้องโอนให้ใคร เท่าไร">
-<meta name="twitter:image" content="https://toolkit-bh7.pages.dev/_media/og-image.png">
-
-<!-- Mobile / icon -->
-<meta name="color-scheme" content="only light">
-<meta name="theme-color" content="#f6f6f4">
-<meta name="application-name" content="หารค่าข้าว">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="หารค่าข้าว">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%9A%3C/text%3E%3C/svg%3E">
-
-<style>
-  :root {
-    color-scheme: only light;
-    --bg: #f6f6f4; --card: #fff; --text: #1c1c1a; --muted: #777771;
-    --line: #e7e7e2; --accent: #1c1c1a; --on-accent: #fff; --danger: #c0392b; --get: #157f3d; --give: #c2410c;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Noto Sans Thai", "Leelawadee UI", sans-serif;
-    -webkit-text-size-adjust: 100%;
-  }
-  main { max-width: 520px; margin: 0 auto; padding: 28px 16px calc(48px + env(safe-area-inset-bottom)); }
-  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-  h1 { font-size: 22px; font-weight: 600; margin: 0; }
-  h2 { font-size: 13px; font-weight: 500; color: var(--muted); margin: 0 0 12px; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    padding: 16px; margin-bottom: 12px;
-  }
-  input, select, button { font: inherit; color: inherit; }
-  input, select {
-    width: 100%; min-width: 0; height: 44px; padding: 0 12px;
-    background: var(--bg); border: 1px solid transparent; border-radius: 10px; outline: none;
-  }
-  input:focus, select:focus { border-color: var(--accent); }
-  button {
-    min-height: 44px; border: 1px solid var(--line); border-radius: 10px;
-    background: transparent; cursor: pointer; padding: 0 14px;
-  }
-  button:disabled { opacity: .35; cursor: default; }
-  .primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); width: 100%; }
-  .link { border: 0; color: var(--muted); font-size: 14px; padding: 0 6px; }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .stack { display: grid; gap: 8px; }
-  .stepper { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .stepper button { width: 44px; padding: 0; font-size: 20px; border-radius: 50%; }
-  .stepper output { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .item { padding: 12px 0; border-top: 1px solid var(--line); }
-  .item:first-child { border-top: 0; padding-top: 0; }
-  .item:last-child { padding-bottom: 12px; }
-  .item .price { width: 104px; flex: none; text-align: right; }
-  .item .del { width: 44px; flex: none; padding: 0; border: 0; color: var(--muted); font-size: 22px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip { border-radius: 999px; font-size: 14px; color: var(--muted); max-width: 100%; overflow-wrap: anywhere; }
-  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .chip:not(.on):not(.kind) { text-decoration: line-through; }
-  .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
-  .warn { font-size: 14px; color: var(--danger); margin: 8px 0 0; }
-  .line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
-  .line > :first-child { min-width: 0; overflow-wrap: anywhere; }
-  .line b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .line + .line { border-top: 1px solid var(--line); }
-  .total { font-size: 18px; }
-  .sub { font-size: 13px; color: var(--muted); margin: 18px 0 2px; }
-  .empty { color: var(--muted); font-size: 14px; margin: 0; }
-  .group { padding: 16px 0; border-top: 1px solid var(--line); }
-  .group:first-child { border-top: 0; padding-top: 0; }
-  .group:last-child { padding-bottom: 0; }
-  .group-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-  .group-head b { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .group-head span:not(.avatar) { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .group .item, .group .item:last-child { border-top: 0; padding: 0 0 12px; }
-  .house { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
-  .house:first-child { border-top: 0; padding-top: 0; }
-  .house:last-child { padding-bottom: 0; }
-  .counter { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
-  .counter > span:first-child { min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
-  .counter .ctl { display: flex; align-items: center; flex: none; }
-  .counter button { width: 44px; padding: 0; font-size: 18px; border-radius: 50%; }
-  .counter output { min-width: 40px; text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .hero {
-    border-radius: 14px; padding: 20px 18px; text-align: center; color: #fff;
-    background: linear-gradient(135deg, #ff8a3d, #f0506e);
-  }
-  .hero small { display: block; font-size: 13px; opacity: .9; }
-  .hero strong { display: block; font-size: 38px; line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .avatar {
-    width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center;
-    color: #fff; font-weight: 600; background: var(--c);
-  }
-  .people { display: grid; gap: 8px; margin-top: 8px; }
-  .person { position: relative; background: var(--bg); border-radius: 14px; padding: 12px; }
-  .person .top { display: flex; align-items: center; gap: 10px; }
-  .person .who { flex: 1; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
-  .person .who b { font-weight: 600; }
-  .person .who small { display: block; font-size: 12px; color: var(--muted); }
-  .person .amt { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 10px; }
-  .bar i { display: block; height: 100%; border-radius: 99px; background: var(--c); }
-  .meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
-  .badge { padding: 2px 10px; border-radius: 99px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .badge.get { color: var(--get); background: color-mix(in srgb, var(--get) 13%, transparent); }
-  .badge.give { color: var(--give); background: color-mix(in srgb, var(--give) 13%, transparent); }
-  .badge.even { color: var(--muted); background: var(--line); }
-  .transfer {
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px;
-    border: 1px dashed var(--line); border-radius: 14px; padding: 14px 10px; margin-top: 8px;
-  }
-  .party { display: grid; justify-items: center; gap: 4px; min-width: 0; font-size: 13px; text-align: center; overflow-wrap: anywhere; }
-  .party span:last-child { max-width: 100%; }
-  .flow { text-align: center; align-self: center; line-height: 1.2; }
-  .flow b { display: block; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .flow small { font-size: 12px; color: var(--muted); }
-  .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: -16px; color: var(--muted); font-size: 14px; text-decoration: none; }
-  .bought { display: grid; gap: 8px; margin-top: 8px; }
-  .bought .shop { border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-  .bought .top { display: flex; align-items: center; gap: 10px; }
-  .bought .top b { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-  .bought .top span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .bought .top span.none { font-weight: 400; font-size: 13px; color: var(--muted); }
-  .bought ul { list-style: none; margin: 8px 0 0; padding: 0; }
-  .bought li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; border-top: 1px solid var(--line); }
-  .bought li:last-child { padding-bottom: 0; }
-  .bought li span:first-child { min-width: 0; overflow-wrap: anywhere; }
-  .bought li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  [hidden] { display: none !important; }
-</style>
-</head>
-<body>
-<main>
-  <a class="back" href="index.html">← Toolkit</a>
-  <header>
-    <h1>🍚 หารค่าข้าว</h1>
-    <button class="link" id="reset">ล้างข้อมูล</button>
-  </header>
-
-  <section class="card">
-    <h2>1. วันนี้มีกี่บ้าน</h2>
-    <div class="stepper">
-      <button id="minus" aria-label="ลดจำนวน">−</button>
-      <output id="count"></output>
-      <button id="plus" aria-label="เพิ่มจำนวน">+</button>
-    </div>
-    <div id="names"></div>
-  </section>
-
-  <section class="card">
-    <h2>2. บ้านไหนซื้ออะไร เท่าไร</h2>
-    <div id="items"></div>
-  </section>
-
-  <section class="card">
-    <h2>3. สรุป</h2>
-    <div id="result"></div>
-  </section>
-</main>
-
-<script>
 const KEY = 'harn-kha-khao-v1-house';
 const MAX_PEOPLE = 50;
 const fresh = () => ({
@@ -220,14 +31,16 @@ const weightOf = (it, p) => {
   if (it.drink && it.off.includes(p.id)) return 0;
   return it.drink ? Math.min(it.n?.[p.id] ?? headsOf(p), headsOf(p)) : headsOf(p);
 };
+const icon = name => el('span', { className: 'material-symbols-rounded', ariaHidden: 'true', textContent: name });
 function counter(label, value, min, max, set) {
   const btn = (txt, d, aria) => {
-    const b = el('button', { textContent: txt, ariaLabel: aria + ' ' + label, disabled: value + d < min || value + d > max });
+    const b = el('button', { ariaLabel: aria + ' ' + label, disabled: value + d < min || value + d > max });
+    b.append(icon(txt));
     b.onclick = () => set(value + d);
     return b;
   };
   return el('div', { className: 'counter' }, el('span', { textContent: label }),
-    el('span', { className: 'ctl' }, btn('−', -1, 'ลด'), el('output', { value }), btn('+', 1, 'เพิ่ม')));
+    el('span', { className: 'ctl' }, btn('remove', -1, 'ลด'), el('output', { value }), btn('add', 1, 'เพิ่ม')));
 }
 const num = v => {
   const n = parseFloat(String(v).replace(/,/g, ''));
@@ -297,7 +110,8 @@ function avatar(k) {
 }
 
 const itemsOf = p => s.items.filter(it => it.by === p.id && satang(it.price) && s.people.some(q => weightOf(it, q) > 0));
-const itemLabel = it => (it.drink ? '🍺 ' : '🍛 ') + (it.name.trim() || (it.drink ? 'เหล้า' : 'เมนู'));
+const itemIcon = it => it.drink ? 'sports_bar' : 'restaurant';
+const itemLabel = it => it.name.trim() || (it.drink ? 'เหล้า' : 'เมนู');
 
 function sortSummary(r) {
   const order = s.people.map((p, k) => k).sort((a, b) => r.paid[b] - r.paid[a]);
@@ -330,7 +144,7 @@ function renderResult() {
       avatar(k), el('b', { textContent: nameOf(p) }),
       el('span', items.length ? { textContent: '฿' + baht(r.paid[k]) } : { className: 'none', textContent: 'ไม่ได้ซื้อ' })));
     if (items.length) box.append(el('ul', {}, ...items.map(it => el('li', {},
-      el('span', { textContent: itemLabel(it) }), el('span', { textContent: '฿' + baht(satang(it.price)) })))));
+      el('span', {}, icon(itemIcon(it)), ' ' + itemLabel(it)), el('span', { textContent: '฿' + baht(satang(it.price)) })))));
     return box;
   })));
 
@@ -357,7 +171,7 @@ function renderResult() {
 
   out.append(el('p', { className: 'sub', textContent: '3. ใครโอนให้ใคร' }));
   if (!r.transfers.length) {
-    out.append(el('p', { className: 'empty', textContent: 'ไม่มีบ้านไหนต้องโอน 🎉' }));
+    out.append(el('p', { className: 'empty', textContent: 'ไม่มีบ้านไหนต้องโอน' }));
   }
   const party = k => el('div', { className: 'party' }, avatar(k), el('span', { textContent: nameOf(s.people[k]) }));
   r.transfers.forEach(t => out.append(el('div', { className: 'transfer' },
@@ -365,13 +179,13 @@ function renderResult() {
     el('div', { className: 'flow' },
       el('small', { textContent: 'โอนให้' }),
       el('b', { textContent: '฿' + baht(t.amt) }),
-      el('small', { textContent: '──→' })),
+      el('small', {}, icon('arrow_forward'))),
     party(t.to))));
 
   const btn = el('button', { textContent: 'คัดลอกสรุป', style: 'width:100%;margin-top:8px' });
   btn.onclick = async () => {
     const text = [
-      `🍚 หารค่าข้าว ยอดรวม ฿${baht(r.total)}`, '',
+      `หารค่าข้าว ยอดรวม ฿${baht(r.total)}`, '',
       'บ้านไหนซื้ออะไร',
       ...order.map(k => [s.people[k], k]).flatMap(([p, k]) => itemsOf(p).length
         ? [`• ${nameOf(p)}  ฿${baht(r.paid[k])}`, ...itemsOf(p).map(it => `   - ${itemLabel(it)}  ฿${baht(satang(it.price))}`)]
@@ -389,7 +203,7 @@ function renderResult() {
       document.body.append(t); t.select();
       ok = document.execCommand('copy'); t.remove();
     }
-    btn.textContent = ok ? 'คัดลอกแล้ว ✓' : 'คัดลอกไม่สำเร็จ';
+    btn.replaceChildren(...(ok ? ['คัดลอกแล้ว ', icon('check')] : ['คัดลอกไม่สำเร็จ']));
     setTimeout(() => btn.textContent = 'คัดลอกสรุป', 1500);
   };
   out.append(btn);
@@ -406,9 +220,13 @@ function renderResult() {
 
 // ---------- ดาวน์โหลดสรุปเป็นรูป ----------
 const IMG_W = 540, IMG_SCALE = 2, PAD = 24;
-const IMG_FONT = '-apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Noto Sans Thai", "Leelawadee UI", sans-serif';
+const IMG_FONT = 'Anuphan, "Noto Sans Thai", sans-serif';
+const ICON_FONT = '"Material Symbols Rounded"';
+// โหลดฟอนต์ไว้ก่อน เพื่อให้วาดลง canvas ได้ทันทีตอนกดดาวน์โหลด
+[500, 600, 700].forEach(w => document.fonts.load(w + ' 16px Anuphan', 'ก A฿'));
+document.fonts.load('500 24px ' + ICON_FONT, 'rice_bowl');
 
-function makeImage(title, body) {
+function makeImage(titleIcon, title, body) {
   const c = document.createElement('canvas');
   let g = c.getContext('2d');
   const d = {
@@ -422,6 +240,11 @@ function makeImage(title, body) {
       g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle';
       g.fillText(str, x, y);
       return g.measureText(str).width;
+    },
+    icon(name, x, y, { size = 20, color = '#1c1c1a' } = {}) {
+      g.font = `500 ${size}px ${ICON_FONT}`;
+      g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(name, x, y);
     },
     box(x, y, w, h, r, fill) {
       g.beginPath();
@@ -441,7 +264,8 @@ function makeImage(title, body) {
     }
   };
   const draw = () => {
-    d.text(title, PAD, 40, { size: 22, weight: 600 });
+    d.icon(titleIcon, PAD + 13, 40, { size: 26 });
+    d.text(title, PAD + 34, 40, { size: 22, weight: 600 });
     d.text(new Date().toLocaleDateString('th-TH', { dateStyle: 'medium' }), IMG_W - PAD, 41, { size: 14, color: '#777771', align: 'right' });
     return body(d, 76) + PAD;
   };
@@ -459,7 +283,7 @@ function summaryImages(r) {
   const order = sortSummary(r);
   const heads = s.people.reduce((a, p) => a + headsOf(p), 0);
 
-  const bought = makeImage('🛒 บ้านไหนซื้ออะไร', (d, y) => {
+  const bought = makeImage('shopping_cart', 'บ้านไหนซื้ออะไร', (d, y) => {
     d.box(PAD, y, W, 140, 18, d.grad(PAD, PAD + W));
     d.text('ยอดรวมมื้อนี้', IMG_W / 2, y + 32, { size: 15, color: '#fff', align: 'center' });
     d.text('฿' + baht(r.total), IMG_W / 2, y + 78, { size: 46, weight: 700, color: '#fff', align: 'center', max: W - 32 });
@@ -476,14 +300,15 @@ function summaryImages(r) {
       items.forEach((it, j) => {
         const iy = y + 88 + j * 26;
         const pw = d.text('฿' + baht(satang(it.price)), PAD + W - 16, iy, { size: 14, align: 'right' });
-        d.text(itemLabel(it), PAD + 16, iy, { size: 14, max: W - 32 - pw - 16 });
+        d.icon(itemIcon(it), PAD + 24, iy, { size: 16, color: '#777771' });
+        d.text(itemLabel(it), PAD + 38, iy, { size: 14, max: W - 54 - pw - 16 });
       });
       y += h + 10;
     }
     return y - 10;
   });
 
-  const shares = makeImage('🏠 ค่าใช้จ่ายแต่ละบ้าน', (d, y) => {
+  const shares = makeImage('home', 'ค่าใช้จ่ายแต่ละบ้าน', (d, y) => {
     for (const k of order) {
       const p = s.people[k];
       d.box(PAD, y, W, 116, 16, '#fff');
@@ -502,10 +327,10 @@ function summaryImages(r) {
     return y - 10;
   });
 
-  const transfers = makeImage('💸 ใครโอนให้ใคร', (d, y) => {
+  const transfers = makeImage('payments', 'ใครโอนให้ใคร', (d, y) => {
     if (!r.transfers.length) {
       d.box(PAD, y, W, 110, 16, '#fff');
-      d.text('ไม่มีบ้านไหนต้องโอน 🎉', IMG_W / 2, y + 55, { size: 18, align: 'center' });
+      d.text('ไม่มีบ้านไหนต้องโอน', IMG_W / 2, y + 55, { size: 18, align: 'center' });
       return y + 110;
     }
     for (const t of r.transfers) {
@@ -517,7 +342,7 @@ function summaryImages(r) {
       });
       d.text('โอนให้', IMG_W / 2, y + 30, { size: 13, color: '#777771', align: 'center' });
       d.text('฿' + baht(t.amt), IMG_W / 2, y + 59, { size: 25, weight: 700, align: 'center', max: W - side * 2 });
-      d.text('──→', IMG_W / 2, y + 88, { size: 14, color: '#777771', align: 'center' });
+      d.icon('arrow_forward', IMG_W / 2, y + 88, { size: 20, color: '#777771' });
       y += 128;
     }
     return y - 10;
@@ -555,13 +380,14 @@ function itemBox(it) {
   name.oninput = () => { it.name = name.value; update(); };
   const price = el('input', { className: 'price', value: it.price, placeholder: 'ราคา', inputMode: 'decimal' });
   price.oninput = () => { it.price = price.value; update(); };
-  const del = el('button', { className: 'del', textContent: '×', ariaLabel: 'ลบรายการ' });
+  const del = el('button', { className: 'del', ariaLabel: 'ลบรายการ' });
+  del.append(icon('close'));
   del.onclick = () => { s.items.splice(s.items.indexOf(it), 1); renderItems(); update(); };
 
   const kind = el('button', {
     className: 'chip kind' + (it.drink ? ' on' : ''),
-    textContent: it.drink ? '🍺 เหล้า' : '🍛 อาหาร'
   });
+  kind.append(icon(itemIcon(it)), it.drink ? ' เหล้า' : ' อาหาร');
   kind.onclick = () => { it.drink = !it.drink; if (!it.drink) { it.off = []; delete it.n; } renderItems(); update(); };
 
   const box = el('div', { className: 'item' },
@@ -647,6 +473,3 @@ $('reset').onclick = () => {
 };
 
 renderAll();
-</script>
-</body>
-</html>

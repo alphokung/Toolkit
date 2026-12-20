@@ -5,16 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>สร้าง QR พร้อมเพย์</title>
 <meta name="description" content="สร้าง QR Code พร้อมเพย์ ระบุเบอร์โทร/เลขบัตรประชาชน และยอดเงิน">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Toolkit">
+<meta property="og:title" content="สร้าง QR พร้อมเพย์">
+<meta property="og:description" content="ใส่เบอร์หรือเลขพร้อมเพย์กับยอดเงิน แล้วบันทึกหรือแชร์รูป QR ได้เลย">
+<meta property="og:locale" content="th_TH">
+<meta property="og:url" content="https://toolkit-bh7.pages.dev/promptpay/">
+<link rel="canonical" href="https://toolkit-bh7.pages.dev/promptpay/">
+<meta name="twitter:title" content="สร้าง QR พร้อมเพย์">
+<meta name="twitter:description" content="ใส่เบอร์หรือเลขพร้อมเพย์กับยอดเงิน แล้วบันทึกหรือแชร์รูป QR ได้เลย">
+<meta property="og:image" content="https://toolkit-bh7.pages.dev/_media/og-promptpay.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="สร้าง QR พร้อมเพย์">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://toolkit-bh7.pages.dev/_media/og-promptpay.png">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#1e3a64">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 960'%3E%3Crect width='960' height='960' rx='200' fill='%231e3a64'/%3E%3Cpath transform='translate%28120 1080%29 scale%28.75%29' fill='%23fff' d='M520-120v-80h80v80h-80Zm-80-80v-200h80v200h-80Zm320-120v-160h80v160h-80Zm-80-160v-80h80v80h-80Zm-480 80v-80h80v80h-80Zm-80-80v-80h80v80h-80Zm360-280v-80h80v80h-80ZM170-650h140v-140H170v140Zm-50 20v-180q0-12.75 8.63-21.38Q137.25-840 150-840h180q12.75 0 21.38 8.62Q360-822.75 360-810v180q0 12.75-8.62 21.37Q342.75-600 330-600H150q-12.75 0-21.37-8.63Q120-617.25 120-630Zm50 460h140v-140H170v140Zm-50 20v-180q0-12.75 8.63-21.38Q137.25-360 150-360h180q12.75 0 21.38 8.62Q360-342.75 360-330v180q0 12.75-8.62 21.37Q342.75-120 330-120H150q-12.75 0-21.37-8.63Q120-137.25 120-150Zm530-500h140v-140H650v140Zm-50 20v-180q0-12.75 8.63-21.38Q617.25-840 630-840h180q12.75 0 21.38 8.62Q840-822.75 840-810v180q0 12.75-8.62 21.37Q822.75-600 810-600H630q-12.75 0-21.37-8.63Q600-617.25 600-630Zm80 510v-120h-80v-80h160v120h80v80H680ZM520-400v-80h160v80H520Zm-160 0v-80h-80v-80h240v80h-80v80h-80Zm40-200v-160h80v80h80v80H400Zm-190-90v-60h60v60h-60Zm0 480v-60h60v60h-60Zm480-480v-60h60v60h-60Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/base.css">
 <style>
-  @font-face { font-family: Anuphan; font-weight: 500; font-display: swap; src: url(fonts/anuphan-thai-500-normal.woff2) format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
-  @font-face { font-family: Anuphan; font-weight: 500; font-display: swap; src: url(fonts/anuphan-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-  @font-face { font-family: Anuphan; font-weight: 600; font-display: swap; src: url(fonts/anuphan-thai-600-normal.woff2) format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
-  @font-face { font-family: Anuphan; font-weight: 600; font-display: swap; src: url(fonts/anuphan-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-  @font-face { font-family: Anuphan; font-weight: 700; font-display: swap; src: url(fonts/anuphan-thai-700-normal.woff2) format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
-  @font-face { font-family: Anuphan; font-weight: 700; font-display: swap; src: url(fonts/anuphan-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
   :root { color-scheme: only light; --bg: #eef2f7; --card: #fff; --text: #1c2433; --muted: #6b7686; --line: #dfe5ee; --navy: #1e3a64; --green: #2fa58d; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Anuphan, -apple-system, "Noto Sans Thai", sans-serif; -webkit-text-size-adjust: 100%; }
@@ -86,7 +96,7 @@
     <div class="field">
       <label for="id">เลขพร้อมเพย์ที่รับเงิน</label>
       <div class="idwrap">
-        <input id="id" inputmode="numeric" autocomplete="off" placeholder="เบอร์มือถือ / เลขบัตร ปชช.">
+        <input id="id" inputmode="numeric" autocomplete="off" placeholder="เบอร์มือถือ / เลขบัตรประชาชน">
         <span class="tag" id="tag" hidden></span>
       </div>
     </div>
@@ -176,7 +186,7 @@ function icon(n) {
 function updateType(v) {
   const t = promptPayTarget(v), tag = $('tag');
   tag.hidden = !t;
-  if (t) tag.replaceChildren(icon('check'), ({ phone: 'เบอร์มือถือ', national: 'บัตร ปชช./ภาษี', ewallet: 'e-Wallet' }[t.type]));
+  if (t) tag.replaceChildren(icon('check'), ({ phone: 'เบอร์มือถือ', national: 'บัตรประชาชน', ewallet: 'e-Wallet' }[t.type]));
 }
 
 function render() {
