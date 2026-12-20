@@ -6,54 +6,68 @@
 <title>สร้าง QR พร้อมเพย์</title>
 <meta name="description" content="สร้าง QR Code พร้อมเพย์ ระบุเบอร์โทร/เลขบัตรประชาชน และยอดเงิน">
 <meta name="color-scheme" content="only light">
-<meta name="theme-color" content="#f6f6f4">
+<meta name="theme-color" content="#1e3a64">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
 <style>
-  :root { color-scheme: only light; --bg: #f6f6f4; --card: #fff; --text: #1c1c1a; --muted: #777771; --line: #e7e7e2; --accent: #1e4e8c; }
+  :root { color-scheme: only light; --bg: #eef2f7; --card: #fff; --text: #1c2433; --muted: #6b7686; --line: #dfe5ee; --navy: #1e3a64; --green: #3fae98; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
+  body { margin: 0; background: linear-gradient(180deg, #1e3a64 0, #1e3a64 220px, var(--bg) 220px) no-repeat, var(--bg); color: var(--text);
     font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Noto Sans Thai", "Leelawadee UI", sans-serif; -webkit-text-size-adjust: 100%; }
-  main { max-width: 440px; margin: 0 auto; padding: 24px 16px calc(40px + env(safe-area-inset-bottom)); }
-  .back { color: var(--muted); text-decoration: none; font-size: 14px; }
-  h1 { font-size: 24px; margin: 8px 0 16px; }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
-  label { display: block; font-size: 14px; color: var(--muted); margin: 0 0 4px; }
-  label + input, .amt { margin-bottom: 14px; }
-  input { width: 100%; font: inherit; font-size: 18px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
-  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-  .hint { font-size: 13px; color: var(--muted); margin: -8px 0 14px; min-height: 20px; }
-  .hint.err { color: #c0392b; }
-  .out { margin-top: 16px; text-align: center; }
-  .qrbox { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 16px; }
-  .qrbox canvas { width: 100%; max-width: 280px; height: auto; image-rendering: pixelated; }
-  .title { font-weight: 600; color: var(--accent); margin-bottom: 8px; }
-  .sum { margin-top: 8px; font-size: 14px; color: var(--muted); }
-  .sum b { color: var(--text); font-size: 20px; }
-  button { margin-top: 12px; font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; }
+  main { max-width: 460px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .back { color: #ffffffb3; text-decoration: none; font-size: 14px; }
+  h1 { font-size: 26px; font-weight: 700; margin: 6px 0 2px; color: #fff; }
+  .sub { margin: 0 0 18px; color: #ffffffb3; font-size: 14px; }
+  .panel { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px #1e3a6426; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .field { margin-bottom: 16px; }
+  .field:last-of-type { margin-bottom: 0; }
+  input { width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #f9fbfd; color: var(--text); transition: border-color .15s, box-shadow .15s; }
+  input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 4px #1e3a6420; background: #fff; }
+  .row { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .help { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .err { font-size: 13px; color: #c0392b; margin-top: 10px; min-height: 0; }
+  .out { margin-top: 20px; text-align: center; animation: pop .25s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  .out canvas { display: block; width: 100%; height: auto; border-radius: 20px; box-shadow: 0 12px 36px #1e3a6430; background: #fff; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; }
+  button { flex: 1; font: inherit; font-weight: 600; padding: 13px 16px; border: 0; border-radius: 12px; background: var(--navy); color: #fff; cursor: pointer; transition: transform .1s, filter .15s; }
+  button.alt { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
+  button:active { transform: scale(.98); }
+  button:hover { filter: brightness(1.1); }
   [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .out { animation: none; } }
 </style>
 </head>
 <body>
 <main>
   <a class="back" href="../">‹ Toolkit</a>
-  <h1>📱 สร้าง QR พร้อมเพย์</h1>
+  <h1>สร้าง QR พร้อมเพย์</h1>
+  <p class="sub">ใส่เลขพร้อมเพย์และยอดเงิน แล้วบันทึกไปส่งให้ผู้โอนได้เลย</p>
 
   <div class="panel">
-    <label for="id">เลขพร้อมเพย์ที่รับเงิน</label>
-    <input id="id" inputmode="numeric" autocomplete="off" placeholder="เบอร์มือถือ / เลขบัตรประชาชน / e-Wallet">
-    <label for="amount">ยอดเงิน (บาท)</label>
-    <input id="amount" class="amt" inputmode="decimal" autocomplete="off" placeholder="เว้นว่าง = ให้ผู้โอนกรอกเอง">
-    <div class="hint" id="hint"></div>
-    <div class="hint" style="margin:0">รองรับ เบอร์มือถือ 10 หลัก, เลขบัตรประชาชน/ภาษี 13 หลัก, e-Wallet 15 หลัก</div>
+    <div class="field">
+      <label for="id">เลขพร้อมเพย์ที่รับเงิน</label>
+      <input id="id" inputmode="numeric" autocomplete="off" placeholder="เบอร์มือถือ / เลขบัตร ปชช. / e-Wallet">
+      <div class="help">เบอร์มือถือ 10 หลัก · เลขบัตรประชาชน/ภาษี 13 หลัก · e-Wallet 15 หลัก</div>
+    </div>
+    <div class="field">
+      <label for="amount">ยอดเงิน (บาท)</label>
+      <input id="amount" inputmode="decimal" autocomplete="off" placeholder="เว้นว่าง = ให้ผู้โอนกรอกเอง">
+    </div>
+    <div class="field">
+      <label for="name">ชื่อที่แสดงบนรูป (ไม่บังคับ)</label>
+      <input id="name" autocomplete="off" maxlength="40" placeholder="เช่น ร้านป้าแดง">
+      <div class="help">แสดงเฉพาะในรูป ไม่ได้อยู่ใน QR</div>
+    </div>
+    <div class="err" id="err" role="alert"></div>
   </div>
 
   <div class="out" id="out" hidden>
-    <div class="qrbox">
-      <div class="title">PromptPay</div>
-      <canvas id="qr"></canvas>
-      <div class="sum" id="sum"></div>
+    <canvas id="card" role="img" aria-label="QR พร้อมเพย์"></canvas>
+    <div class="actions">
+      <button id="save" type="button">⬇ บันทึกรูป</button>
+      <button id="share" class="alt" type="button" hidden>แชร์</button>
     </div>
-    <button id="save" type="button">⬇ บันทึกเป็นรูป</button>
   </div>
 </main>
 
@@ -61,7 +75,8 @@
 <script src="payload.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const idEl = $('id'), amtEl = $('amount'), hint = $('hint'), out = $('out'), canvas = $('qr');
+const idEl = $('id'), amtEl = $('amount'), nameEl = $('name'), errEl = $('err'), out = $('out'), canvas = $('card');
+const NAVY = '#1e3a64', GREEN = '#3fae98', FONT = '"Sukhumvit Set","Noto Sans Thai","Leelawadee UI",-apple-system,sans-serif';
 
 function fmtTarget(v) {
   const d = v.replace(/\D/g, '');
@@ -70,39 +85,95 @@ function fmtTarget(v) {
   return d;
 }
 
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+
+// เครื่องหมาย Thai QR Payment แบบวาดเอง: กรอบมนมีเครื่องหมายบวก และสามเหลี่ยมเขียวมุมขวาล่าง
+function drawMark(c, x, y, s, frame, fill) {
+  c.save(); c.translate(x, y); c.scale(s / 100, s / 100);
+  c.lineWidth = 11; c.strokeStyle = frame; c.fillStyle = fill;
+  rr(c, 6, 6, 88, 88, 24); c.fill(); c.stroke();
+  c.fillStyle = frame;
+  rr(c, 40, 22, 18, 52, 4); c.fill(); rr(c, 23, 39, 52, 18, 4); c.fill();
+  c.fillStyle = GREEN; c.beginPath(); c.moveTo(56, 56); c.lineTo(104, 94); c.lineTo(46, 94); c.closePath(); c.fill();
+  c.restore();
+}
+
+function drawPromptPay(c, cx, y) {
+  const w = 200, h = 68, x = cx - w / 2;
+  c.fillStyle = '#fff'; c.fillRect(x, y, w, h);
+  c.strokeStyle = NAVY; c.lineWidth = 3; c.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+  c.fillStyle = NAVY; c.fillRect(x + 8, y + 24, 94, 36);
+  c.textBaseline = 'middle'; c.textAlign = 'center';
+  c.fillStyle = '#fff'; c.font = `500 25px ${FONT}`; c.fillText('Prompt', x + 55, y + 43);
+  c.fillStyle = NAVY; c.font = `800 33px ${FONT}`; c.fillText('Pay', x + 150, y + 42);
+  c.font = `700 14px ${FONT}`; c.textAlign = 'right'; c.fillText('พร้อมเพย์', x + w - 10, y + 13);
+}
+
 function render() {
-  const idv = idEl.value.trim(), amtv = amtEl.value.replace(/,/g, '').trim();
-  hint.className = 'hint'; hint.textContent = '';
-  out.hidden = true;
+  const idv = idEl.value.trim(), amtv = amtEl.value.replace(/,/g, '').trim(), name = nameEl.value.trim();
+  errEl.textContent = ''; out.hidden = true;
   if (!idv) return;
+  let payload;
   try {
     if (amtv && !/^\d*\.?\d{0,2}$/.test(amtv)) throw new Error('ยอดเงินไม่ถูกต้อง (ทศนิยมไม่เกิน 2 หลัก)');
-    const payload = promptPayPayload(idv, amtv);
-    const qr = qrcode(0, 'M'); qr.addData(payload); qr.make();
-    const n = qr.getModuleCount(), cell = 8, quiet = 2, size = (n + quiet * 2) * cell;
-    canvas.width = canvas.height = size;
-    const c = canvas.getContext('2d');
-    c.fillStyle = '#fff'; c.fillRect(0, 0, size, size);
-    c.fillStyle = '#000';
-    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++)
-      if (qr.isDark(r, k)) c.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
-    const amt = Number(amtv);
-    $('sum').innerHTML = fmtTarget(idv) + '<br>' + (amt > 0
-      ? '<b>' + amt.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + '</b> บาท'
-      : 'ไม่ระบุยอดเงิน');
-    out.hidden = false;
+    payload = promptPayPayload(idv, amtv);
   } catch (e) {
-    if (idv.replace(/\D/g, '').length >= 10 || amtv) { hint.className = 'hint err'; hint.textContent = e.message; }
+    if (idv.replace(/\D/g, '').length >= 10 || amtv) errEl.textContent = e.message;
+    return;
   }
-}
-idEl.addEventListener('input', render);
-amtEl.addEventListener('input', render);
+  const qr = qrcode(0, 'H'); qr.addData(payload); qr.make();
+  const n = qr.getModuleCount(), amt = Number(amtv);
 
+  const S = 2, W = 750, H = name ? 1010 : 950;
+  canvas.width = W * S; canvas.height = H * S;
+  const c = canvas.getContext('2d');
+  c.scale(S, S);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+
+  // หัวสี Thai QR Payment
+  c.fillStyle = NAVY; c.fillRect(0, 0, W, 130);
+  drawMark(c, 205, 27, 76, '#fff', NAVY);
+  c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.font = `700 40px ${FONT}`; c.fillText('THAI QR', 305, 72);
+  c.fillText('PAYMENT', 305, 112);
+
+  drawPromptPay(c, W / 2, 160);
+
+  // QR
+  const box = 460, cell = Math.floor(box / n), qs = cell * n, qx = (W - qs) / 2, qy = 260;
+  c.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++)
+    if (qr.isDark(r, k)) c.fillRect(qx + k * cell, qy + r * cell, cell, cell);
+  const lg = Math.round(qs * 0.2), pad = 10, lx = qx + (qs - lg) / 2, ly = qy + (qs - lg) / 2;
+  c.fillStyle = '#fff'; rr(c, lx - pad, ly - pad, lg + pad * 2, lg + pad * 2, 14); c.fill();
+  drawMark(c, lx, ly, lg, NAVY, '#fff');
+
+  // ข้อความด้านล่าง
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  let y = qy + qs + 62;
+  if (name) { c.fillStyle = '#1c2433'; c.font = `700 36px ${FONT}`; c.fillText(name, W / 2, y); y += 44; }
+  c.fillStyle = '#6b7686'; c.font = `500 28px ${FONT}`; c.fillText('พร้อมเพย์ ' + fmtTarget(idv), W / 2, y); y += 78;
+  c.fillStyle = NAVY;
+  if (amt > 0) {
+    c.font = `800 64px ${FONT}`;
+    c.fillText(amt.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' บาท', W / 2, y);
+  } else {
+    c.font = `600 34px ${FONT}`; c.fillText('ไม่ระบุยอดเงิน', W / 2, y);
+  }
+  c.fillStyle = '#9aa4b2'; c.font = `500 22px ${FONT}`;
+  c.fillText('สแกนด้วยแอปธนาคารเพื่อโอนเงิน', W / 2, H - 36);
+  out.hidden = false;
+}
+for (const el of [idEl, amtEl, nameEl]) el.addEventListener('input', render);
+
+const fileName = () => 'promptpay-' + idEl.value.replace(/\D/g, '') + '.png';
 $('save').onclick = () => {
-  const a = document.createElement('a');
-  a.download = 'promptpay-' + idEl.value.replace(/\D/g, '') + '.png';
-  a.href = canvas.toDataURL('image/png'); a.click();
+  const a = document.createElement('a'); a.download = fileName(); a.href = canvas.toDataURL('image/png'); a.click();
 };
+if (navigator.canShare && navigator.canShare({ files: [new File([], 'a.png', { type: 'image/png' })] })) {
+  $('share').hidden = false;
+  $('share').onclick = () => canvas.toBlob(b => navigator.share({ files: [new File([b], fileName(), { type: 'image/png' })] }).catch(() => {}));
+}
 </script>
 </body>
 </html>
