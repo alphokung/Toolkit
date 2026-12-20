@@ -47,6 +47,9 @@
   dialog::backdrop { background: #1e3a6499; }
   dialog h2 { margin: 0 0 4px; font-size: 20px; }
   .note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .copyrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+  .copyrow button { margin-top: 0; padding: 10px 8px; font-size: 13px; }
+  .ok { min-height: 20px; font-size: 13px; color: #1e8a5c; margin-bottom: 8px; text-align: center; }
   .banklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .banklist button { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px; text-align: left; background: #f4f7fb; color: var(--text); font-weight: 600; font-size: 14px; }
   .banklist i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 Anuphan, sans-serif; font-style: normal; background: var(--c); color: var(--t, #fff); }
@@ -95,7 +98,12 @@
 
 <dialog id="banks">
   <h2>เลือกธนาคาร</h2>
-  <p class="note">แอปจะเปิดขึ้นมา แต่ไม่กรอกยอดให้ — เลือก "สแกน" แล้วเลือกรูปที่บันทึกไว้จากเครื่อง</p>
+  <p class="note">แอปจะเปิดขึ้นมา แต่ไม่กรอกผู้รับและยอดให้ — คัดลอกค่าด้านล่างไปวางในแอป หรือเลือก "สแกน" แล้วเลือกรูปที่บันทึกไว้จากเครื่อง</p>
+  <div class="copyrow" id="copyrow">
+    <button id="cpid" class="alt" type="button">📋 คัดลอกเลขพร้อมเพย์</button>
+    <button id="cpamt" class="alt" type="button">📋 คัดลอกยอดเงิน</button>
+  </div>
+  <div class="ok" id="copymsg" role="status"></div>
   <div class="banklist" id="banklist"></div>
   <div class="msg" id="bankmsg" role="status"></div>
   <div class="dlg-actions">
@@ -254,7 +262,19 @@ function openBank(b) {
     if (!left) bmsg.textContent = 'เปิดแอป ' + b.app + ' ไม่ได้ — อาจยังไม่ได้ติดตั้ง หรือใช้บนมือถือเท่านั้น';
   }, 1800);
 }
-$('openbank').onclick = () => { bmsg.textContent = ''; dlg.showModal(); };
+async function copyText(text, label) {
+  const m = $('copymsg');
+  try { await navigator.clipboard.writeText(text); m.textContent = 'คัดลอก' + label + ' ' + text + ' แล้ว'; }
+  catch { prompt('คัดลอก' + label, text); m.textContent = ''; }
+}
+$('cpid').onclick = () => copyText(idEl.value.replace(/\D/g, ''), 'เลขพร้อมเพย์');
+$('cpamt').onclick = () => copyText(Number(amtEl.value.replace(/,/g, '')).toFixed(2), 'ยอดเงิน');
+$('openbank').onclick = () => {
+  bmsg.textContent = ''; $('copymsg').textContent = '';
+  const hasAmt = Number(amtEl.value.replace(/,/g, '')) > 0;
+  $('cpamt').hidden = !hasAmt; $('copyrow').style.gridTemplateColumns = hasAmt ? '1fr 1fr' : '1fr';
+  dlg.showModal();
+};
 $('close').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 $('save2').onclick = () => $('save').click();
