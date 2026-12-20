@@ -40,6 +40,19 @@
   button.alt { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
   button:active { transform: scale(.98); }
   button:hover { filter: brightness(1.1); }
+  .link-btn { width: 100%; margin-top: 10px; }
+  #linkmsg { min-height: 20px; text-align: center; }
+  .bank-btn { width: 100%; margin-top: 10px; background: var(--green); }
+  dialog { border: 0; border-radius: 20px; padding: 20px; width: min(400px, calc(100% - 32px)); box-shadow: 0 20px 60px #0000004d; font-family: inherit; color: var(--text); }
+  dialog::backdrop { background: #1e3a6499; }
+  dialog h2 { margin: 0 0 4px; font-size: 20px; }
+  .note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .banklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .banklist button { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px; text-align: left; background: #f4f7fb; color: var(--text); font-weight: 600; font-size: 14px; }
+  .banklist i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 Anuphan, sans-serif; font-style: normal; background: var(--c); color: var(--t, #fff); }
+  .msg { min-height: 20px; margin-top: 12px; font-size: 13px; color: #c0392b; }
+  .dlg-actions { display: flex; gap: 10px; margin-top: 8px; }
+  .dlg-actions button { margin-top: 0; }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .out { animation: none; } }
 </style>
@@ -74,8 +87,22 @@
       <button id="save" type="button">⬇ บันทึกรูป</button>
       <button id="share" class="alt" type="button" hidden>แชร์</button>
     </div>
+    <button id="openbank" class="bank-btn" type="button">🏦 เปิดแอปธนาคาร</button>
+    <button id="copylink" class="alt link-btn" type="button">🔗 คัดลอกลิงก์ให้ผู้โอนเปิด</button>
+    <div class="help" id="linkmsg" role="status"></div>
   </div>
 </main>
+
+<dialog id="banks">
+  <h2>เลือกธนาคาร</h2>
+  <p class="note">แอปจะเปิดขึ้นมา แต่ไม่กรอกยอดให้ — เลือก "สแกน" แล้วเลือกรูปที่บันทึกไว้จากเครื่อง</p>
+  <div class="banklist" id="banklist"></div>
+  <div class="msg" id="bankmsg" role="status"></div>
+  <div class="dlg-actions">
+    <button id="save2" class="alt" type="button">⬇ บันทึกรูปก่อน</button>
+    <button id="close" class="alt" type="button">ปิด</button>
+  </div>
+</dialog>
 
 <script src="qrcode.js"></script>
 <script src="payload.js"></script>
@@ -164,6 +191,23 @@ function render() {
   out.hidden = false;
 }
 for (const el of [idEl, amtEl, nameEl]) el.addEventListener('input', render);
+// ลิงก์ที่กรอกค่าไว้แล้ว: ?id=...&amt=...&name=...
+(() => {
+  const q = new URLSearchParams(location.search);
+  idEl.value = q.get('id') || ''; amtEl.value = q.get('amt') || ''; nameEl.value = q.get('name') || '';
+})();
+function shareLink() {
+  const q = new URLSearchParams();
+  q.set('id', idEl.value.replace(/\D/g, ''));
+  if (amtEl.value.trim()) q.set('amt', amtEl.value.replace(/,/g, '').trim());
+  if (nameEl.value.trim()) q.set('name', nameEl.value.trim());
+  return location.origin + location.pathname + '?' + q;
+}
+$('copylink').onclick = async () => {
+  const url = shareLink(), m = $('linkmsg');
+  try { await navigator.clipboard.writeText(url); m.textContent = 'คัดลอกลิงก์แล้ว'; }
+  catch { prompt('คัดลอกลิงก์นี้', url); m.textContent = ''; }
+};
 // canvas ต้องรอฟอนต์และโลโก้โหลดก่อนจึงวาดได้ถูกต้อง
 Promise.all([logo.decode().catch(() => {}), ...[500, 600, 700].map(w => document.fonts.load(w + ' 20px Anuphan', 'ก A'))]).then(render);
 
@@ -175,6 +219,45 @@ if (navigator.canShare && navigator.canShare({ files: [new File([], 'a.png', { t
   $('share').hidden = false;
   $('share').onclick = () => canvas.toBlob(b => navigator.share({ files: [new File([b], fileName(), { type: 'image/png' })] }).catch(() => {}));
 }
+
+// แอปธนาคาร: ใช้ custom URL scheme ที่แอปลงทะเบียนไว้ (ยังไม่ได้ทดสอบกับเครื่องจริงทุกแอป)
+// ไม่มีมาตรฐานกลางสำหรับส่งยอดเข้าแอป จึงเปิดได้แค่ตัวแอป
+const BANKS = [
+  { name: 'กสิกรไทย', app: 'K PLUS', url: 'kplus://', c: '#138f2d', ab: 'K' },
+  { name: 'ไทยพาณิชย์', app: 'SCB EASY', url: 'scbeasy://', c: '#4e2e7f', ab: 'SCB' },
+  { name: 'กรุงไทย', app: 'Krungthai NEXT', url: 'ktbnext://', c: '#1ba5e0', ab: 'KTB' },
+  { name: 'กรุงเทพ', app: 'Bualuang mBanking', url: 'bualuangmbanking://', c: '#1e4598', ab: 'BBL' },
+  { name: 'กรุงศรี', app: 'KMA', url: 'kma://', c: '#fec43b', t: '#3a2f00', ab: 'KMA' },
+  { name: 'ทีทีบี', app: 'ttb touch', url: 'ttbtouch://', c: '#f26a1b', ab: 'ttb' },
+  { name: 'ออมสิน', app: 'MyMo', url: 'mymo://', c: '#eb198d', ab: 'GSB' },
+  { name: 'ยูโอบี', app: 'TMRW', url: 'tmrw://', c: '#0b3979', ab: 'UOB' },
+];
+const dlg = $('banks'), bmsg = $('bankmsg');
+$('banklist').append(...BANKS.map(b => {
+  const btn = document.createElement('button'); btn.type = 'button';
+  const i = Object.assign(document.createElement('i'), { textContent: b.ab });
+  i.style.setProperty('--c', b.c); if (b.t) i.style.setProperty('--t', b.t);
+  const span = document.createElement('span'); span.textContent = b.name;
+  btn.append(i, span);
+  btn.onclick = () => openBank(b);
+  return btn;
+}));
+function openBank(b) {
+  bmsg.textContent = '';
+  let left = false;
+  const mark = () => { left = true; };
+  document.addEventListener('visibilitychange', mark, { once: true });
+  addEventListener('pagehide', mark, { once: true });
+  location.href = b.url;
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', mark);
+    if (!left) bmsg.textContent = 'เปิดแอป ' + b.app + ' ไม่ได้ — อาจยังไม่ได้ติดตั้ง หรือใช้บนมือถือเท่านั้น';
+  }, 1800);
+}
+$('openbank').onclick = () => { bmsg.textContent = ''; dlg.showModal(); };
+$('close').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('save2').onclick = () => $('save').click();
 </script>
 </body>
 </html>
