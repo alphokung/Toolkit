@@ -39,8 +39,6 @@
   .top { display: flex; align-items: center; justify-content: space-between; }
   .back { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-size: 14px; }
   .ic { width: 1.3em; height: 1.3em; fill: currentColor; vertical-align: -.3em; flex: none; }
-  h1 { font-size: 30px; line-height: 1.2; margin: 10px 0 2px; }
-  .sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 
   .tray { position: relative; border-radius: 28px; padding: 12px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
     background: linear-gradient(145deg, #8a5a33, #5a3719 55%, #7a4d28); box-shadow: 0 22px 50px #00000066, inset 0 2px 0 #ffffff33; }
@@ -55,7 +53,7 @@
   .shadow { position: absolute; left: 8%; right: 8%; bottom: -14%; height: 18%; border-radius: 50%; background: #000; opacity: .38; filter: blur(7px); }
   .tilt { width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-30deg); }
   .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(.17, .84, .3, 1); }
-  .face { position: absolute; inset: 0; border-radius: 16%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 13%; backface-visibility: hidden;
+  .face { position: absolute; inset: -1.5%; border-radius: 6.5%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 13%; backface-visibility: hidden;
     background: linear-gradient(145deg, var(--f1), var(--f2)); box-shadow: inset 0 0 0 2px #ffffff55, inset 0 0 calc(var(--s) * .16) #00000030; }
   .pip { align-self: center; justify-self: center; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--pip);
     box-shadow: inset 0 calc(var(--s) * .025) calc(var(--s) * .04) #00000080, 0 1px 0 #ffffff55; }
@@ -66,7 +64,7 @@
   .f4 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
   .f2 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
   .f5 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
-  .hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 13px; color: #ffffffb0; pointer-events: none; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-size: 13px; color: #ffffffb0; pointer-events: none; }
 
   .result { margin: 18px 0 14px; text-align: center; }
   .result small { display: block; color: var(--muted); font-size: 13px; letter-spacing: .02em; }
@@ -101,50 +99,82 @@
   .hist .none { color: var(--muted); background: none; padding-left: 0; }
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: #eef5f1; color: #10261f; padding: 10px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; z-index: 9; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* เลย์เอาต์มือถือ: เต็มหน้าจอ ปุ่มทอยอยู่ล่างสุดใกล้นิ้วโป้ง */
+  html, body { overscroll-behavior: none; }
+  button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  body { min-height: 100dvh; }
+  main.app { height: 100dvh; min-height: 460px; display: flex; flex-direction: column; gap: 10px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); }
+  .top { gap: 8px; }
+  .top h1 { font-size: 20px; margin: 0; line-height: 1.2; flex: 1; text-align: center; }
+  .tools { display: flex; gap: 6px; }
+  .back { min-height: 44px; min-width: 44px; }
+  .ib { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; border: 1.5px solid var(--line); background: #ffffff0d; color: var(--muted); cursor: pointer; padding: 0; }
+  .ib .ic { width: 24px; height: 24px; vertical-align: 0; }
+  .ib[aria-pressed="true"] { color: var(--accent); border-color: #ffd84d88; background: #ffd84d1f; }
+  .tray { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 10px; }
+  .felt { flex: 1 1 0; min-height: 0; padding: 14px 10px 34px; gap: calc(var(--s0, 80px) * .5) calc(var(--s0, 80px) * .5); align-content: center; }
+  .result { margin: 0; display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .sum { font-size: 64px; line-height: 1; min-width: 1.2ch; text-align: right; }
+  .meta { text-align: left; min-width: 0; }
+  .meta small { display: block; color: var(--muted); font-size: 13px; }
+  .parts { min-height: 22px; font-size: 15px; word-break: break-word; }
+  .dock { display: grid; gap: 10px; padding-top: 2px; }
+  .counts { margin: 0; gap: 8px; }
+  .counts button { height: 52px; padding: 0; font-size: 22px; border-radius: 16px; }
+  .roll { min-height: 68px; font-size: 22px; border-radius: 22px; }
+  dialog { margin: auto auto 0; width: 100%; max-width: 520px; max-height: 82dvh; overflow: auto; border: 0; border-radius: 26px 26px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    background: #14302a; color: var(--ink); box-shadow: 0 -20px 50px #00000080; font-family: inherit; }
+  dialog::backdrop { background: #000000a6; }
+  .sheethead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .sheethead h2 { margin: 0; font-size: 20px; }
+  .themes { gap: 14px; margin-bottom: 20px; }
+  .themes button { width: 52px; height: 52px; border-radius: 16px; }
+  .histhead { margin-bottom: 8px; }
+  .clear { min-height: 44px; padding: 0 6px; }
+  @media (max-height: 640px) { .counts button { height: 44px; } .roll { min-height: 58px; } .sum { font-size: 52px; } }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .cube { transition-duration: .01s; } .felt.shake .die { animation: none; } .sum.bump { animation: none; } }
 </style>
 </head>
 <body data-theme="ivory">
 <!-- Material Symbols (Rounded) by Google, Apache License 2.0 -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-casino" viewBox="0 -960 960 960"><path d="M335.5-264.62q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62Zm0-360q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62Zm180 180q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62Zm180 180q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62Zm0-360q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62ZM180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Z"/></symbol><symbol id="i-volume_up" viewBox="0 -960 960 960"><path d="M780-481q0-94-52.5-169T590-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 131T840-481q0 111-61.5 201T616-149q-13 5-25.5.5T573-165q-5-11 0-22t17-16q85-34 137.5-109T780-481ZM280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360Zm380-120q0 52-26 94t-73 64q-8 4-14.5-1t-6.5-13v-289q0-8 6.5-13t14.5-1q47 22 73 65t26 94ZM420-648 307-540H180v120h127l113 109v-337ZM298-480Z"/></symbol><symbol id="i-volume_off" viewBox="0 -960 960 960"><path d="M681-188q-17 12-35.5 22T607-148q-12 5-24.5 0T565-165q-5-11 .5-22t17.5-16q15-5 28.5-12t26.5-17L473-397v165q0 20-18.5 27.5T422-211L273-360H143q-13 0-21.5-8.5T113-390v-180q0-13 8.5-21.5T143-600h126L70-799q-9-9-8.5-21.5T71-842q9-9 21.5-9t21.5 9l721 721q9 9 9 21.5T835-78q-9 9-22 9t-22-9L681-188Zm92-293q0-93-52.5-168.5T583-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 130.5T833-481q0 38-7.5 75T802-334q-8 17-19.5 20.5T760-315q-11-5-16.5-14.5t.5-20.5q15-30 22-63t7-68ZM576-628q38 23 57.5 63.5T653-480v15q0 7-2 15-2 10-11 13t-17-5l-61-61q-5-5-7-10t-2-11v-91q0-9 7.5-13.5t15.5.5Zm-196-57q-5-5-5-11t5-11l42-42q14-14 32.5-6.5T473-728v100q0 10-9.5 13.5T447-618l-67-67Zm33 379v-150l-84-84H173v120h126l114 114Zm-42-192Z"/></symbol><symbol id="i-mobile_2" viewBox="0 -960 960 960"><path d="M260-40q-24.75 0-42.37-17.63Q200-75.25 200-100v-760q0-24 18-42t42-18h438q24.75 0 42.38 17.62Q758-884.75 758-860v150q18 3 30 16.95 12 13.96 12 31.63V-587q0 19-12 33t-30 17v437q0 24.75-17.62 42.37Q722.75-40 698-40H260Zm0-60h438v-760H260v760Zm0 0v-760 760Zm240-89q9-9 9-21t-9-21q-9-9-21-9t-21 9q-9 9-9 21t9 21q9 9 21 9t21-9Z"/></symbol><symbol id="i-arrow_back" viewBox="0 -960 960 960"><path d="m274-450 227 227q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-459q-5-5-7-10t-2-11q0-6 2-11t7-10l278-278q9-9 21-9t21 9q9 9 9 21t-9 21L274-510h496q13 0 21.5 8.5T800-480q0 13-8.5 21.5T770-450H274Z"/></symbol><symbol id="i-delete" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-11q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h158q0-13 8.63-21.5 8.62-8.5 21.37-8.5h204q12.75 0 21.38 8.62Q612-822.75 612-810h158q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-11v570q0 24.75-17.62 42.37Q723.75-120 699-120H261Zm438-630H261v570h438v-570ZM418.5-274.63q8.5-8.62 8.5-21.37v-339q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v339q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63Zm166 0q8.5-8.62 8.5-21.37v-339q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v339q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63ZM261-750v570-570Z"/></symbol></svg>
-<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-casino" viewBox="0 -960 960 960"><path d="M335.5-264.62q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62Zm0-360q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62Zm180 180q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62Zm180 180q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62Zm0-360q14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62ZM180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Z"/></symbol><symbol id="i-volume_up" viewBox="0 -960 960 960"><path d="M780-481q0-94-52.5-169T590-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 131T840-481q0 111-61.5 201T616-149q-13 5-25.5.5T573-165q-5-11 0-22t17-16q85-34 137.5-109T780-481ZM280-360H150q-13 0-21.5-8.5T120-390v-180q0-13 8.5-21.5T150-600h130l149-149q14-14 32.5-6.5T480-728v496q0 20-18.5 27.5T429-211L280-360Zm380-120q0 52-26 94t-73 64q-8 4-14.5-1t-6.5-13v-289q0-8 6.5-13t14.5-1q47 22 73 65t26 94ZM420-648 307-540H180v120h127l113 109v-337ZM298-480Z"/></symbol><symbol id="i-volume_off" viewBox="0 -960 960 960"><path d="M681-188q-17 12-35.5 22T607-148q-12 5-24.5 0T565-165q-5-11 .5-22t17.5-16q15-5 28.5-12t26.5-17L473-397v165q0 20-18.5 27.5T422-211L273-360H143q-13 0-21.5-8.5T113-390v-180q0-13 8.5-21.5T143-600h126L70-799q-9-9-8.5-21.5T71-842q9-9 21.5-9t21.5 9l721 721q9 9 9 21.5T835-78q-9 9-22 9t-22-9L681-188Zm92-293q0-93-52.5-168.5T583-759q-12-5-17-16t0-22q5-12 17.5-16.5t25.5.5q101 41 162.5 130.5T833-481q0 38-7.5 75T802-334q-8 17-19.5 20.5T760-315q-11-5-16.5-14.5t.5-20.5q15-30 22-63t7-68ZM576-628q38 23 57.5 63.5T653-480v15q0 7-2 15-2 10-11 13t-17-5l-61-61q-5-5-7-10t-2-11v-91q0-9 7.5-13.5t15.5.5Zm-196-57q-5-5-5-11t5-11l42-42q14-14 32.5-6.5T473-728v100q0 10-9.5 13.5T447-618l-67-67Zm33 379v-150l-84-84H173v120h126l114 114Zm-42-192Z"/></symbol><symbol id="i-mobile_2" viewBox="0 -960 960 960"><path d="M260-40q-24.75 0-42.37-17.63Q200-75.25 200-100v-760q0-24 18-42t42-18h438q24.75 0 42.38 17.62Q758-884.75 758-860v150q18 3 30 16.95 12 13.96 12 31.63V-587q0 19-12 33t-30 17v437q0 24.75-17.62 42.37Q722.75-40 698-40H260Zm0-60h438v-760H260v760Zm0 0v-760 760Zm240-89q9-9 9-21t-9-21q-9-9-21-9t-21 9q-9 9-9 21t9 21q9 9 21 9t21-9Z"/></symbol><symbol id="i-arrow_back" viewBox="0 -960 960 960"><path d="m274-450 227 227q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-459q-5-5-7-10t-2-11q0-6 2-11t7-10l278-278q9-9 21-9t21 9q9 9 9 21t-9 21L274-510h496q13 0 21.5 8.5T800-480q0 13-8.5 21.5T770-450H274Z"/></symbol><symbol id="i-delete" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-11q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h158q0-13 8.63-21.5 8.62-8.5 21.37-8.5h204q12.75 0 21.38 8.62Q612-822.75 612-810h158q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-11v570q0 24.75-17.62 42.37Q723.75-120 699-120H261Zm438-630H261v570h438v-570ZM418.5-274.63q8.5-8.62 8.5-21.37v-339q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v339q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63Zm166 0q8.5-8.62 8.5-21.37v-339q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v339q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63ZM261-750v570-570Z"/></symbol><symbol id="i-settings" viewBox="0 -960 960 960"><path d="M421-80q-14 0-25-9t-13-23l-15-94q-19-7-40-19t-37-25l-86 40q-14 6-28 1.5T155-226L97-330q-8-13-4.5-27t15.5-23l80-59q-2-9-2.5-20.5T185-480q0-9 .5-20.5T188-521l-80-59q-12-9-15.5-23t4.5-27l58-104q8-13 22-17.5t28 1.5l86 40q16-13 37-25t40-18l15-95q2-14 13-23t25-9h118q14 0 25 9t13 23l15 94q19 7 40.5 18.5T669-710l86-40q14-6 27.5-1.5T804-734l59 104q8 13 4.5 27.5T852-580l-80 57q2 10 2.5 21.5t.5 21.5q0 10-.5 21t-2.5 21l80 58q12 8 15.5 22.5T863-330l-58 104q-8 13-22 17.5t-28-1.5l-86-40q-16 13-36.5 25.5T592-206l-15 94q-2 14-13 23t-25 9H421Zm15-60h88l14-112q33-8 62.5-25t53.5-41l106 46 40-72-94-69q4-17 6.5-33.5T715-480q0-17-2-33.5t-7-33.5l94-69-40-72-106 46q-23-26-52-43.5T538-708l-14-112h-88l-14 112q-34 7-63.5 24T306-642l-106-46-40 72 94 69q-4 17-6.5 33.5T245-480q0 17 2.5 33.5T254-413l-94 69 40 72 106-46q24 24 53.5 41t62.5 25l14 112Zm44-210q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Zm0-130Z"/></symbol><symbol id="i-close" viewBox="0 -960 960 960"><path d="M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z"/></symbol></svg>
+<main class="app">
   <div class="top">
-    <a class="back" href="../"><svg class="ic"><use href="#i-arrow_back"/></svg> Toolkit</a>
+    <a class="back" href="../" aria-label="กลับหน้า Toolkit"><svg class="ic"><use href="#i-arrow_back"/></svg><span>Toolkit</span></a>
+    <h1>ทอยลูกเต๋า</h1>
+    <div class="tools">
+      <button class="ib" id="shake" type="button" aria-pressed="false" aria-label="เขย่ามือถือเพื่อทอย" hidden><svg class="ic"><use href="#i-mobile_2"/></svg></button>
+      <button class="ib" id="sound" type="button" aria-pressed="true" aria-label="เสียง"><svg class="ic"><use href="#i-volume_up"/></svg></button>
+      <button class="ib" id="opensheet" type="button" aria-label="ตั้งค่าและประวัติ"><svg class="ic"><use href="#i-settings"/></svg></button>
+    </div>
   </div>
-  <h1>ทอยลูกเต๋า</h1>
-  <p class="sub">เลือกจำนวนลูก แล้วแตะหรือเขย่าเพื่อทอย</p>
 
   <div class="tray" id="tray" role="button" tabindex="0" aria-label="ถาดลูกเต๋า แตะเพื่อทอย">
     <div class="felt" id="felt"></div>
-    <div class="hint" id="hint">แตะที่ถาด · เขย่าเมาส์ · กด Space</div>
+    <div class="hint" id="hint"></div>
   </div>
 
   <div class="result" aria-live="polite">
-    <small>แต้มรวม</small>
     <div class="sum" id="sum">–</div>
-    <div class="parts" id="parts"></div>
+    <div class="meta"><small>แต้มรวม</small><div class="parts" id="parts"></div></div>
   </div>
 
-  <button class="roll" id="roll" type="button"><svg class="ic"><use href="#i-casino"/></svg><span id="rolltxt">ทอยลูกเต๋า</span></button>
-
-  <section class="panel">
-    <p class="lbl">จำนวนลูกเต๋า</p>
-    <div class="counts" id="counts"></div>
-    <p class="lbl">สีลูกเต๋า</p>
-    <div class="themes" id="themes"></div>
-    <div class="toggles">
-      <button class="tg" id="sound" type="button" aria-pressed="true"><svg class="ic"><use href="#i-volume_up"/></svg><span>เสียง</span></button>
-      <button class="tg" id="shake" type="button" aria-pressed="false" hidden><svg class="ic"><use href="#i-mobile_2"/></svg><span>เขย่ามือถือ</span></button>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="histhead"><p class="lbl" style="margin:0">ประวัติการทอย</p>
-      <button class="clear" id="clear" type="button" hidden><svg class="ic"><use href="#i-delete"/></svg> ล้าง</button></div>
-    <ul class="hist" id="hist"></ul>
-  </section>
+  <div class="dock">
+    <div class="counts" id="counts" role="group" aria-label="จำนวนลูกเต๋า"></div>
+    <button class="roll" id="roll" type="button"><svg class="ic"><use href="#i-casino"/></svg><span id="rolltxt">ทอยลูกเต๋า</span></button>
+  </div>
 </main>
+
+<dialog id="sheet" aria-label="ตั้งค่าและประวัติ">
+  <div class="sheethead"><h2>ตั้งค่า</h2><button class="ib" id="closesheet" type="button" aria-label="ปิด"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <p class="lbl">สีลูกเต๋า</p>
+  <div class="themes" id="themes"></div>
+  <div class="histhead"><p class="lbl" style="margin:0">ประวัติการทอย</p>
+    <button class="clear" id="clear" type="button" hidden><svg class="ic"><use href="#i-delete"/></svg> ล้าง</button></div>
+  <ul class="hist" id="hist"></ul>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -153,7 +183,6 @@ const felt = $('felt'), tray = $('tray'), rollBtn = $('roll');
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 // มุมหมุนของลูกเต๋าที่ทำให้หน้านั้นหันมาทางผู้ใช้ [rx, ry]
 const BASE = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
-const SIZE = { 1: 120, 2: 100, 3: 82, 4: 80, 5: 72, 6: 70 };
 const THEMES = { ivory: ['#fffdf6', '#e6dfcb', 'งาช้าง'], ruby: ['#f0525f', '#b3202e', 'ทับทิม'], ink: ['#3a4358', '#171c29', 'หมึก'], gold: ['#fbe08a', '#d9a92f', 'ทอง'] };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -193,12 +222,26 @@ function build() {
   felt.replaceChildren();
   st.dice = Array.from({ length: st.n }, makeDie);
   st.dice.forEach(d => {
-    d.el.style.setProperty('--s', SIZE[st.n] + 'px');
     d.el.style.setProperty('--z', (rand(17) - 8) + 'deg');
     felt.append(d.el);
   });
   $('sum').textContent = '–'; $('parts').textContent = '';
+  fit();
 }
+// ปรับขนาดลูกเต๋าให้พอดีพื้นที่ถาด (มือถือจอเล็ก/จอสูง)
+function fit() {
+  const W = felt.clientWidth - 28, H = felt.clientHeight - 60, n = st.n;
+  const k = 1.2, g = .5;   // ลูกเต๋าที่เอียงกว้างกว่าขนาดจริงราว 1.2 เท่า
+  let s = 0;               // ลองทุกจำนวนคอลัมน์ แล้วเลือกแบบที่ได้ลูกใหญ่สุด
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    s = Math.max(s, Math.min(W / (cols * k + (cols - 1) * g), H / (rows * k + (rows - 1) * g)));
+  }
+  s = Math.max(44, Math.min(150, s));
+  felt.style.setProperty('--s0', s + 'px');
+  st.dice.forEach(d => d.el.style.setProperty('--s', s + 'px'));
+}
+addEventListener('resize', () => st.dice.length && fit());
 
 // เสียงลูกเต๋ากระทบกันสังเคราะห์ด้วย Web Audio
 let ac;
@@ -326,6 +369,12 @@ if ('DeviceMotionEvent' in window && matchMedia('(pointer: coarse)').matches) {
   };
 }
 
+const coarse = matchMedia('(pointer: coarse)').matches;
+$('hint').textContent = coarse ? 'แตะที่ถาดเพื่อทอย' : 'แตะที่ถาด · เขย่าเมาส์ · กด Space';
+const sheet = $('sheet');
+$('opensheet').onclick = () => sheet.showModal();
+$('closesheet').onclick = () => sheet.close();
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 syncCounts(); syncTheme(); syncSound(); build(); drawHist();
 </script>
 </body>
