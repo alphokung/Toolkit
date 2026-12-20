@@ -9,10 +9,16 @@
 <meta name="theme-color" content="#1e3a64">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
 <style>
+  @font-face { font-family: Anuphan; font-weight: 500; font-display: swap; src: url(fonts/anuphan-thai-500-normal.woff2) format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
+  @font-face { font-family: Anuphan; font-weight: 500; font-display: swap; src: url(fonts/anuphan-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: Anuphan; font-weight: 600; font-display: swap; src: url(fonts/anuphan-thai-600-normal.woff2) format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
+  @font-face { font-family: Anuphan; font-weight: 600; font-display: swap; src: url(fonts/anuphan-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: Anuphan; font-weight: 700; font-display: swap; src: url(fonts/anuphan-thai-700-normal.woff2) format('woff2'); unicode-range: U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC; }
+  @font-face { font-family: Anuphan; font-weight: 700; font-display: swap; src: url(fonts/anuphan-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
   :root { color-scheme: only light; --bg: #eef2f7; --card: #fff; --text: #1c2433; --muted: #6b7686; --line: #dfe5ee; --navy: #1e3a64; --green: #3fae98; }
   * { box-sizing: border-box; }
   body { margin: 0; background: linear-gradient(180deg, #1e3a64 0, #1e3a64 220px, var(--bg) 220px) no-repeat, var(--bg); color: var(--text);
-    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Noto Sans Thai", "Leelawadee UI", sans-serif; -webkit-text-size-adjust: 100%; }
+    font: 16px/1.5 Anuphan, -apple-system, "Noto Sans Thai", sans-serif; -webkit-text-size-adjust: 100%; }
   main { max-width: 460px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
   .back { color: #ffffffb3; text-decoration: none; font-size: 14px; }
   h1 { font-size: 26px; font-weight: 700; margin: 6px 0 2px; color: #fff; }
@@ -30,7 +36,7 @@
   @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
   .out canvas { display: block; width: 100%; height: auto; border-radius: 20px; box-shadow: 0 12px 36px #1e3a6430; background: #fff; }
   .actions { display: flex; gap: 10px; margin-top: 14px; }
-  button { flex: 1; font: inherit; font-weight: 600; padding: 13px 16px; border: 0; border-radius: 12px; background: var(--navy); color: #fff; cursor: pointer; transition: transform .1s, filter .15s; }
+  button { flex: 1; font-family: inherit; font-size: inherit; font-weight: 600; padding: 13px 16px; border: 0; border-radius: 12px; background: var(--navy); color: #fff; cursor: pointer; transition: transform .1s, filter .15s; }
   button.alt { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
   button:active { transform: scale(.98); }
   button:hover { filter: brightness(1.1); }
@@ -76,7 +82,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const idEl = $('id'), amtEl = $('amount'), nameEl = $('name'), errEl = $('err'), out = $('out'), canvas = $('card');
-const NAVY = '#1e3a64', GREEN = '#3fae98', FONT = '"Sukhumvit Set","Noto Sans Thai","Leelawadee UI",-apple-system,sans-serif';
+const NAVY = '#1e3a64', GREEN = '#3fae98', FONT = 'Anuphan,"Noto Sans Thai",sans-serif';
 
 function fmtTarget(v) {
   const d = v.replace(/\D/g, '');
@@ -87,16 +93,9 @@ function fmtTarget(v) {
 
 function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
 
-// เครื่องหมาย Thai QR Payment แบบวาดเอง: กรอบมนมีเครื่องหมายบวก และสามเหลี่ยมเขียวมุมขวาล่าง
-function drawMark(c, x, y, s, frame, fill) {
-  c.save(); c.translate(x, y); c.scale(s / 100, s / 100);
-  c.lineWidth = 11; c.strokeStyle = frame; c.fillStyle = fill;
-  rr(c, 6, 6, 88, 88, 24); c.fill(); c.stroke();
-  c.fillStyle = frame;
-  rr(c, 40, 22, 18, 52, 4); c.fill(); rr(c, 23, 39, 52, 18, 4); c.fill();
-  c.fillStyle = GREEN; c.beginPath(); c.moveTo(56, 56); c.lineTo(104, 94); c.lineTo(46, 94); c.closePath(); c.fill();
-  c.restore();
-}
+// โลโก้ Thai QR Payment (รูปที่ผู้ใช้ให้มา)
+const logo = new Image(); logo.src = 'thaiqr-logo.png';
+function drawMark(c, x, y, s) { c.drawImage(logo, x, y, s, s); }
 
 function drawPromptPay(c, cx, y) {
   const w = 200, h = 68, x = cx - w / 2;
@@ -105,7 +104,7 @@ function drawPromptPay(c, cx, y) {
   c.fillStyle = NAVY; c.fillRect(x + 8, y + 24, 94, 36);
   c.textBaseline = 'middle'; c.textAlign = 'center';
   c.fillStyle = '#fff'; c.font = `500 25px ${FONT}`; c.fillText('Prompt', x + 55, y + 43);
-  c.fillStyle = NAVY; c.font = `800 33px ${FONT}`; c.fillText('Pay', x + 150, y + 42);
+  c.fillStyle = NAVY; c.font = `700 33px ${FONT}`; c.fillText('Pay', x + 150, y + 42);
   c.font = `700 14px ${FONT}`; c.textAlign = 'right'; c.fillText('พร้อมเพย์', x + w - 10, y + 13);
 }
 
@@ -132,10 +131,10 @@ function render() {
 
   // หัวสี Thai QR Payment
   c.fillStyle = NAVY; c.fillRect(0, 0, W, 130);
-  drawMark(c, 205, 27, 76, '#fff', NAVY);
+  drawMark(c, 200, 24, 82);
   c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  c.font = `700 40px ${FONT}`; c.fillText('THAI QR', 305, 72);
-  c.fillText('PAYMENT', 305, 112);
+  c.font = `700 40px ${FONT}`; c.fillText('THAI QR', 305, 70);
+  c.fillText('PAYMENT', 305, 110);
 
   drawPromptPay(c, W / 2, 160);
 
@@ -145,8 +144,8 @@ function render() {
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++)
     if (qr.isDark(r, k)) c.fillRect(qx + k * cell, qy + r * cell, cell, cell);
   const lg = Math.round(qs * 0.2), pad = 10, lx = qx + (qs - lg) / 2, ly = qy + (qs - lg) / 2;
-  c.fillStyle = '#fff'; rr(c, lx - pad, ly - pad, lg + pad * 2, lg + pad * 2, 14); c.fill();
-  drawMark(c, lx, ly, lg, NAVY, '#fff');
+  c.fillStyle = '#fff'; c.fillRect(lx - pad, ly - pad, lg + pad * 2, lg + pad * 2);
+  drawMark(c, lx, ly, lg);
 
   // ข้อความด้านล่าง
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
@@ -155,7 +154,7 @@ function render() {
   c.fillStyle = '#6b7686'; c.font = `500 28px ${FONT}`; c.fillText('พร้อมเพย์ ' + fmtTarget(idv), W / 2, y); y += 78;
   c.fillStyle = NAVY;
   if (amt > 0) {
-    c.font = `800 64px ${FONT}`;
+    c.font = `700 64px ${FONT}`;
     c.fillText(amt.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' บาท', W / 2, y);
   } else {
     c.font = `600 34px ${FONT}`; c.fillText('ไม่ระบุยอดเงิน', W / 2, y);
@@ -165,6 +164,8 @@ function render() {
   out.hidden = false;
 }
 for (const el of [idEl, amtEl, nameEl]) el.addEventListener('input', render);
+// canvas ต้องรอฟอนต์และโลโก้โหลดก่อนจึงวาดได้ถูกต้อง
+Promise.all([logo.decode().catch(() => {}), ...[500, 600, 700].map(w => document.fonts.load(w + ' 20px Anuphan', 'ก A'))]).then(render);
 
 const fileName = () => 'promptpay-' + idEl.value.replace(/\D/g, '') + '.png';
 $('save').onclick = () => {
