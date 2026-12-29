@@ -12,6 +12,7 @@ Live site: https://toolkit-bh7.pages.dev/
 | การ์ดฝึกฝนการฟัง (listening cards) | [`card/listening/`](card/listening/) | 60 flashcards for ages 5–8. Read a sentence aloud (or let the device speak it), ask four questions, and tap a question to reveal its answer. All answers are listed on [`review.html`](card/listening/review.html). |
 | PromptPay QR | [`promptpay/`](promptpay/) | Creates a PromptPay (Thai QR Payment) image from a phone number, national ID or e-Wallet ID, with an optional amount and name. |
 | ทอยลูกเต๋า (dice roller) | [`dice/`](dice/) | Rolls 1–6 3D dice. Tap, press Space, shake the mouse over the tray, or shake a phone. Has sound, four dice colors and a roll history. Results use `crypto.getRandomValues`. |
+| ต่อภาพแคปจอ (screenshot stitcher) | [`stitch/`](stitch/) | Merges several phone screenshots into one image. Finds the overlap between scrolling screenshots and cuts it out, with manual seam adjustment, or places images in a column or row. Saves PNG or JPG. Images never leave the browser. |
 
 A PromptPay share link carries the ID, amount and name in its URL, so only send it to people who should see them.
 
@@ -34,6 +35,11 @@ promptpay/
   qrcode.js         QR code library
 dice/
   index.html        Dice roller (single file)
+stitch/
+  index.html        Screenshot stitcher
+  app.js            Image list, preview and export
+  match.js          Overlap detection
+  style.css         Styles
 assets/             Shared stylesheet and Anuphan font files
 _media/             Favicons and social share (Open Graph) images
 CLAUDE.md           Project rules: font and icons
