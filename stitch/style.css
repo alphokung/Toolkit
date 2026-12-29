@@ -62,21 +62,23 @@ h1 { font-size: 28px; line-height: 1.25; margin: 2px 0; }
 .big.alt { background: #fff; color: var(--main); box-shadow: inset 0 0 0 2px var(--main); }
 .big:disabled { opacity: .5; cursor: default; }
 
-dialog { width: min(480px, 100%); max-width: 100%; max-height: 94dvh; margin: auto auto 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border: 0; border-radius: 22px 22px 0 0; color: var(--text); background: #fff; }
+dialog { width: min(480px, 100%); max-width: 100%; max-height: 94vh; max-height: 94dvh; overscroll-behavior: contain; margin: auto auto 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border: 0; border-radius: 22px 22px 0 0; color: var(--text); background: #fff; }
 dialog::backdrop { background: #06262ea6; }
 .head h2 { font-size: 19px; margin: 0; }
 .close { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; }
 .zoom { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; position: relative; background: #f3f6f6; }
-.zoom div { height: min(150px, 20dvh); overflow: hidden; position: relative; }
-.zoom img { position: absolute; left: 0; width: 100%; }
-.zoom::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--warn); margin-top: -1px; }
-.cut { margin-top: 12px; }
+.tip { margin: 0 0 8px; }
+.zoom div { height: 19vh; max-height: 190px; overflow: hidden; position: relative; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.zoom div:active { cursor: grabbing; }
+.zoom img { position: absolute; left: 0; width: 100%; pointer-events: none; }
+.zoom::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--warn); margin-top: -1px; pointer-events: none; }
+.cut { margin-top: 10px; }
 .cut label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
 .cut output { color: var(--muted); font-variant-numeric: tabular-nums; }
 .cut div { display: flex; align-items: center; gap: 8px; }
 .cut input { flex: 1; min-width: 0; height: 44px; accent-color: var(--main); }
-.cut button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: #e4eeef; color: var(--deep); display: grid; place-items: center; }
-.acts { display: flex; gap: 10px; margin-top: 14px; }
+.cut button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; width: 44px; height: 44px; border: 0; border-radius: 12px; background: #e4eeef; color: var(--deep); display: grid; place-items: center; }
+.acts { display: flex; gap: 10px; position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); margin: 8px -16px calc(-16px - env(safe-area-inset-bottom)); padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); background: #fff; }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); width: max-content; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 14px; background: var(--text); color: #fff; font-size: 14px; text-align: center; opacity: 0; pointer-events: none; transition: .2s; z-index: 9; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }

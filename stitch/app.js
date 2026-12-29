@@ -168,12 +168,12 @@ function drawStage() {
 /* ---------- ปรับรอยต่อเอง ---------- */
 function openJoint(i) {
   const L = layout(), a = L.parts[i], b = L.parts[i + 1], j = joints.get(keyOf(i));
-  if (j.swapped && !j.manual) { swap(i, i + 1); toast('สลับลำดับภาพให้แล้ว'); return; }
-  editing = { j, a, b };
+  editing = { i, j, a, b };
   $('imgA').src = a.it.url; $('imgB').src = b.it.url;
   $('cutA').max = a.full - a.top - 1; $('cutB').max = b.full - 1;
   $('cutA').value = a.full - a.top - a.h; $('cutB').value = b.top;
   $('reset').hidden = !j.manual;
+  $('swapjoint').hidden = !j.swapped;
   $('jtitle').textContent = `รอยต่อภาพที่ ${i + 1} กับ ${i + 2}`;
   $('joint').showModal(); showJoint();
 }
@@ -184,11 +184,35 @@ function showJoint() {
   $('outA').textContent = $('cutA').value + ' พิกเซล'; $('outB').textContent = $('cutB').value + ' พิกเซล';
 }
 for (const id of ['cutA', 'cutB']) $(id).oninput = showJoint;
-for (const b of document.querySelectorAll('[data-step]')) b.onclick = () => { const r = $(b.dataset.for); r.value = +r.value + +b.dataset.step; showJoint(); };
+const setCut = (id, v) => { $(id).value = Math.round(v); showJoint(); };   // input range จำกัดค่าให้อยู่ใน min..max เอง
+
+// แตะ = ทีละ 1 พิกเซล, กดค้าง = เลื่อนต่อเนื่องและเร็วขึ้นเรื่อยๆ
+for (const b of document.querySelectorAll('[data-step]')) {
+  const id = b.dataset.for, dir = +b.dataset.step;
+  let timer = 0, held = false;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  b.onpointerdown = () => {
+    stop(); held = false; let n = 0;
+    const tick = () => { held = true; setCut(id, +$(id).value + dir * Math.min(20, 1 + Math.floor(n++ / 8) * 2)); timer = setTimeout(tick, 50); };
+    timer = setTimeout(tick, 350);
+  };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = stop;
+  b.oncontextmenu = e => e.preventDefault();
+  b.onclick = () => { if (!held) setCut(id, +$(id).value + dir); held = false; };
+}
+// ลากภาพในกรอบด้วยนิ้วหรือเมาส์ ภาพเลื่อนตามนิ้ว
+for (const [pane, id, dir] of [['paneA', 'cutA', 1], ['paneB', 'cutB', -1]]) {
+  const el = $(pane); let from = null;
+  el.onpointerdown = e => { if (from) return; from = { p: e.pointerId, y: e.clientY, v: +$(id).value }; el.setPointerCapture(e.pointerId); };
+  el.onpointermove = e => { if (from?.p === e.pointerId) setCut(id, from.v + dir * (e.clientY - from.y) * editing.a.w / el.clientWidth); };
+  el.onpointerup = el.onpointercancel = e => { if (from?.p === e.pointerId) from = null; };
+}
+$('swapjoint').onclick = () => { $('joint').close(); swap(editing.i, editing.i + 1); toast('สลับลำดับภาพให้แล้ว'); };
 $('apply').onclick = () => { editing.j.manual = { a: +$('cutA').value, b: +$('cutB').value }; made = null; $('joint').close(); drawStage(); };
 $('reset').onclick = () => { editing.j.manual = null; made = null; $('joint').close(); drawStage(); };
 $('closejoint').onclick = () => $('joint').close();
-$('joint').onclick = e => { if (e.target === $('joint')) $('joint').close(); };
+// ปิดเมื่อแตะนอกแผ่นเท่านั้น (แตะช่องว่างในแผ่น target ก็เป็น dialog เหมือนกัน จึงต้องดูตำแหน่ง)
+$('joint').onpointerdown = e => { if (e.target === $('joint') && e.clientY < $('joint').getBoundingClientRect().top) $('joint').close(); };
 
 /* ---------- สร้างไฟล์ ---------- */
 // iOS จำกัด canvas ที่ราว 16.7 ล้านพิกเซล เบราว์เซอร์อื่นรับได้มากกว่า

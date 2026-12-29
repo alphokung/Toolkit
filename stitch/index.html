@@ -63,11 +63,13 @@
 
 <dialog id="joint" aria-labelledby="jtitle">
   <div class="head"><h2 id="jtitle"></h2><button class="close" id="closejoint" type="button" aria-label="ปิด"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-  <div class="zoom"><div><img id="imgA" alt="ท้ายภาพบน"></div><div><img id="imgB" alt="หัวภาพล่าง"></div></div>
+  <p class="hint tip">ลากภาพขึ้นลงให้ต่อกันพอดี</p>
+  <div class="zoom"><div id="paneA"><img id="imgA" alt="ท้ายภาพบน" draggable="false"></div><div id="paneB"><img id="imgB" alt="หัวภาพล่าง" draggable="false"></div></div>
   <div class="cut"><label for="cutA">ตัดท้ายภาพบน<output id="outA"></output></label>
     <div><button type="button" data-for="cutA" data-step="-1" aria-label="ลดทีละ 1"><svg class="ic" aria-hidden="true"><use href="#i-remove"/></svg></button><input id="cutA" type="range" min="0" step="1"><button type="button" data-for="cutA" data-step="1" aria-label="เพิ่มทีละ 1"><svg class="ic" aria-hidden="true"><use href="#i-add"/></svg></button></div></div>
   <div class="cut"><label for="cutB">ตัดหัวภาพล่าง<output id="outB"></output></label>
     <div><button type="button" data-for="cutB" data-step="-1" aria-label="ลดทีละ 1"><svg class="ic" aria-hidden="true"><use href="#i-remove"/></svg></button><input id="cutB" type="range" min="0" step="1"><button type="button" data-for="cutB" data-step="1" aria-label="เพิ่มทีละ 1"><svg class="ic" aria-hidden="true"><use href="#i-add"/></svg></button></div></div>
+  <button class="text" id="swapjoint" type="button"><svg class="ic" aria-hidden="true"><use href="#i-swap_vert"/></svg> สลับลำดับสองภาพนี้</button>
   <div class="acts"><button class="big alt" id="reset" type="button">ใช้ค่าอัตโนมัติ</button><button class="big" id="apply" type="button">ใช้รอยต่อนี้</button></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
